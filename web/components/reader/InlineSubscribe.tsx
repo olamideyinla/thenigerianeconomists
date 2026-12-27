@@ -54,13 +54,13 @@ export function InlineSubscribe({
     <section className="inline-sub" aria-label="Newsletter signup">
       <span className="kicker">Stay in the loop</span>
       {submitted ? (
-        <>
+        <div role="status" aria-live="polite">
           <h3 className="inline-sub-head">Check your inbox.</h3>
           <p className="inline-sub-blurb">
-            We&#8217;ve sent a confirmation link to <strong>{email}</strong>. Click it and
-            you&#8217;ll be notified with every new piece.
+            We&#8217;ve sent a confirmation link to <strong>{email}</strong>. You&#8217;re
+            subscribed only once you click it &#8212; that way we know it&#8217;s really you.
           </p>
-        </>
+        </div>
       ) : (
         <>
           <h3 className="inline-sub-head">{heading}</h3>
@@ -80,9 +80,10 @@ export function InlineSubscribe({
               {loading ? 'Subscribing…' : 'Notify me'}
             </button>
           </form>
-          {error && <p className="inline-sub-error">{error}</p>}
+          {error && <p className="inline-sub-error" role="alert">{error}</p>}
           <p className="inline-sub-fine">
-            No spam. Unsubscribe in one click from any email.
+            Double opt-in — confirm via the link we email you. No spam, unsubscribe in one click,
+            and we never share your email.
           </p>
         </>
       )}

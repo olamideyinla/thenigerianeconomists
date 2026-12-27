@@ -1,6 +1,10 @@
 import Link from 'next/link'
+import { ConfirmTracker } from './ConfirmTracker'
 
-export const metadata = { title: 'Subscription confirmed — The Nigerian Economist' }
+export const metadata = {
+  title: 'Subscription confirmed',
+  robots: { index: false, follow: true },
+}
 
 export default async function ConfirmedPage({
   searchParams,
@@ -11,43 +15,26 @@ export default async function ConfirmedPage({
   const invalid = status === 'invalid'
 
   return (
-    <div style={{ maxWidth: 580, margin: '80px auto', padding: '0 24px', textAlign: 'center', fontFamily: 'system-ui, sans-serif' }}>
+    <div className="page news-result">
       {invalid ? (
         <>
-          <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#c27b2c', marginBottom: 12 }}>
-            Invalid or expired link
+          <span className="kicker kicker-accent">Invalid or expired link</span>
+          <h1 className="news-result-title">This confirmation link has expired</h1>
+          <p className="news-result-body">
+            Confirmation links expire after 7 days. Please subscribe again and we&#8217;ll send a fresh one.
           </p>
-          <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, fontWeight: 700, color: '#1a1a1a', margin: '0 0 16px' }}>
-            This confirmation link has expired
-          </h1>
-          <p style={{ fontSize: 15, color: '#555', lineHeight: 1.7, marginBottom: 32 }}>
-            Confirmation links expire after 7 days. Please subscribe again and we will send a fresh link.
-          </p>
-          <Link
-            href="/newsletter"
-            style={{ display: 'inline-block', backgroundColor: '#1a2a3a', color: '#fff', fontWeight: 600, fontSize: 14, padding: '12px 28px', borderRadius: 2, textDecoration: 'none' }}
-          >
-            Subscribe again
-          </Link>
+          <Link href="/newsletter" className="news-result-cta">Subscribe again</Link>
         </>
       ) : (
         <>
-          <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#c27b2c', marginBottom: 12 }}>
-            You&apos;re confirmed
+          <ConfirmTracker />
+          <span className="kicker kicker-accent">You&#8217;re confirmed</span>
+          <h1 className="news-result-title">Welcome to The Synthesis</h1>
+          <p className="news-result-body">
+            Your subscription to The Nigerian Economists is active. We&#8217;ll send you our next
+            weekly synthesis as soon as it&#8217;s published. In the meantime, start reading.
           </p>
-          <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, fontWeight: 700, color: '#1a1a1a', margin: '0 0 16px' }}>
-            Welcome to The Nigerian Economist
-          </h1>
-          <p style={{ fontSize: 15, color: '#555', lineHeight: 1.7, marginBottom: 32 }}>
-            Your subscription is active. We&apos;ll send you our next weekly synthesis as soon as it is published.
-            In the meantime, explore our latest analyses.
-          </p>
-          <Link
-            href="/"
-            style={{ display: 'inline-block', backgroundColor: '#1a2a3a', color: '#fff', fontWeight: 600, fontSize: 14, padding: '12px 28px', borderRadius: 2, textDecoration: 'none' }}
-          >
-            Start reading →
-          </Link>
+          <Link href="/" className="news-result-cta">Start reading &#8594;</Link>
         </>
       )}
     </div>
