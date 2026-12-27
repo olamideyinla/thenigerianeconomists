@@ -18,6 +18,7 @@ import interestRatesCbn from '@/content/data/interest-rates-cbn.json'
 import tradeExportsUsd from '@/content/data/trade-merchandise-exports-usd-annual.json'
 import tradeImportsUsd from '@/content/data/trade-merchandise-imports-usd-annual.json'
 import unemploymentIloModelled from '@/content/data/unemployment-ilo-modelled-annual.json'
+import energyCostsNbs from '@/content/data/energy-costs-nbs.json'
 
 // ─── Schema ────────────────────────────────────────────────────────
 
@@ -126,6 +127,7 @@ const RAW_DATASETS: unknown[] = [
   tradeExportsUsd,
   tradeImportsUsd,
   unemploymentIloModelled,
+  energyCostsNbs,
 ]
 
 const DATASETS: Dataset[] = RAW_DATASETS.map((raw) => {

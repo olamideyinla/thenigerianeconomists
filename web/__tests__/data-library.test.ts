@@ -120,6 +120,16 @@ describe('registry loads and validates', () => {
     expect(emp!.caveats.join(' ')).toMatch(/methodology/i)
   })
 
+  it('energy costs (NBS) is link-only and flags regime/subsidy + product mix', () => {
+    const e = getDataset('energy-costs-nbs')
+    expect(e).toBeDefined()
+    expect(e!.kind).toBe('reference')
+    expect(e!.downloadable).toBe(false)
+    const caveats = e!.caveats.join(' ')
+    expect(caveats).toMatch(/subsid/i)          // subsidy treatment hazard
+    expect(caveats).toMatch(/different products/i) // PMS/diesel/kerosene/LPG not conflated
+  })
+
   it('GDP demonstrates nominal≠real: nominal falls but real rises 2022→2024', () => {
     const nominal = getDataset('gdp-current-usd-annual')!
     const real = getDataset('gdp-constant-usd-annual')!
