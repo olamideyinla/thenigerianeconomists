@@ -54,7 +54,10 @@ export default function DataIndexPage() {
           {datasets.map((d) => (
             <li key={d.slug}>
               <Link href={`/data/${d.slug}`} className="ds-index-card">
-                <span className="ds-index-cat">{d.category}</span>
+                <span className="ds-index-cat">
+                  {d.category}
+                  {d.kind === 'reference' && <span className="ds-index-tag">Link-only</span>}
+                </span>
                 <span className="ds-index-title">{d.shortTitle ?? d.title}</span>
                 <span className="ds-index-meta">{d.frequency} · {d.source.name}</span>
               </Link>

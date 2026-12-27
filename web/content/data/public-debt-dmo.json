@@ -1,0 +1,40 @@
+{
+  "slug": "public-debt-dmo",
+  "kind": "reference",
+  "title": "Nigeria total public debt — Debt Management Office",
+  "shortTitle": "Public debt (DMO)",
+  "category": "Public Debt",
+  "description": "Nigeria's total public debt stock is published by the Debt Management Office (DMO) in its quarterly Public Debt Statistical Bulletin. The DMO's terms do not permit us to redistribute its figures, so this is a source guide: it tells you exactly what the DMO publishes, how to read it, and links you to the official release. We do not re-host or restate the numbers.",
+  "unit": "NGN / US$",
+  "unitLabel": "Debt stock in naira and US dollars",
+  "valueType": "nominal",
+  "frequency": "Quarterly",
+  "downloadable": false,
+  "source": {
+    "name": "Debt Management Office (DMO), Nigeria",
+    "organization": "Debt Management Office, Nigeria",
+    "url": "https://www.dmo.gov.ng/debt-profile/total-public-debt",
+    "retrievedAt": "2026-12-27",
+    "license": "No open licence published — link to source only; figures not redistributed.",
+    "attribution": "Debt Management Office (DMO), Nigeria — Nigeria Public Debt Statistical Bulletin"
+  },
+  "primarySourceNote": "The DMO is the authoritative source for Nigeria's public debt. Figures reported by news outlets or aggregators are secondary; always verify against the DMO bulletin or press release for the relevant quarter.",
+  "methodology": "The DMO reports the total public debt stock as the sum of the Federal Government, the 36 states and the FCT, split into domestic and external debt, and presented in both naira and US dollars. It is a stock (the amount outstanding at the quarter-end date), not a flow, and is distinct from debt-service payments.",
+  "revisionPolicy": "Published quarterly at each quarter-end; earlier quarters may be restated. The naira value of external debt moves with the exchange rate, so quarter-on-quarter changes can reflect currency revaluation rather than new borrowing.",
+  "caveats": [
+    "We do not re-host DMO figures — the DMO's terms do not permit redistribution. Use the official bulletin.",
+    "External vs domestic debt are different series; do not add or compare them without care.",
+    "The naira value of external debt is sensitive to the exchange rate — a jump can be revaluation, not new borrowing (see the Exchange Rates dataset).",
+    "This is a debt STOCK at a point in time, not debt service (a flow).",
+    "Total public debt includes sub-national (state/FCT) debt — it is broader than Federal Government debt alone.",
+    "Figures quoted in the press are secondary; cite the DMO directly."
+  ],
+  "sourceSeries": [
+    "Total public debt stock (quarterly, NGN and US$)",
+    "Domestic vs external debt split",
+    "Federal Government vs sub-national (states + FCT) breakdown",
+    "Public Debt Statistical Bulletin (consolidated quarterly report)"
+  ],
+  "relatedTopicSlugs": ["fiscal-policy", "monetary-policy"],
+  "observations": []
+}

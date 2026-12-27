@@ -99,22 +99,46 @@ export default async function DatasetPage({ params }: PageProps) {
         <dl className="ds-meta">
           <div><dt>Unit</dt><dd>{d.unitLabel}</dd></div>
           <div><dt>Frequency</dt><dd>{d.frequency}</dd></div>
-          <div><dt>Coverage</dt><dd>{first}&#8211;{last}</dd></div>
-          <div><dt>Source updated</dt><dd>{d.source.sourceLastUpdated ?? '—'}</dd></div>
+          {first && last && <div><dt>Coverage</dt><dd>{first}&#8211;{last}</dd></div>}
+          {d.source.sourceLastUpdated && (
+            <div><dt>Source updated</dt><dd>{d.source.sourceLastUpdated}</dd></div>
+          )}
+          <div><dt>Access</dt><dd>{d.downloadable ? 'Open download' : 'Link to source'}</dd></div>
         </dl>
       </header>
 
-      {/* Chart */}
-      <section className="ds-section" aria-labelledby="ds-chart-h">
-        <h2 id="ds-chart-h" className="home-section-title">Chart</h2>
-        <DatasetChart
-          data={chartData}
-          unit={d.unit}
-          ariaLabel={`${d.title}. ${d.unitLabel}. ${first} to ${last}. Source: ${d.source.name}. Missing values shown as gaps.`}
-        />
-      </section>
+      {/* Reference (link-only) source guide — no re-hosted figures */}
+      {d.kind === 'reference' && (
+        <section className="ds-section" aria-labelledby="ds-ref-h">
+          <h2 id="ds-ref-h" className="home-section-title">What this source publishes</h2>
+          {d.sourceSeries.length > 0 && (
+            <ul className="ds-caveats">
+              {d.sourceSeries.map((s, i) => <li key={i}>{s}</li>)}
+            </ul>
+          )}
+          <p className="ds-dl-note" style={{ marginTop: '14px' }}>
+            This source does not permit redistribution, so we do not re-host its figures.{' '}
+            <a href={d.source.url} target="_blank" rel="noopener noreferrer">
+              View the official release at {d.source.name} ↗
+            </a>
+          </p>
+        </section>
+      )}
 
-      {/* Data table — the accessible source of truth */}
+      {/* Chart (series only) */}
+      {d.kind === 'series' && (
+        <section className="ds-section" aria-labelledby="ds-chart-h">
+          <h2 id="ds-chart-h" className="home-section-title">Chart</h2>
+          <DatasetChart
+            data={chartData}
+            unit={d.unit}
+            ariaLabel={`${d.title}. ${d.unitLabel}. ${first} to ${last}. Source: ${d.source.name}. Missing values shown as gaps.`}
+          />
+        </section>
+      )}
+
+      {/* Data table — the accessible source of truth (series only) */}
+      {d.kind === 'series' && (
       <section className="ds-section" aria-labelledby="ds-table-h">
         <h2 id="ds-table-h" className="home-section-title">Data</h2>
         <div className="ds-table-wrap">
@@ -152,6 +176,7 @@ export default async function DatasetPage({ params }: PageProps) {
           )}
         </div>
       </section>
+      )}
 
       {/* Methodology & revisions */}
       <section className="ds-section" aria-labelledby="ds-method-h">

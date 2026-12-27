@@ -10,6 +10,7 @@
 import { z } from 'zod'
 import inflationCpiAnnual from '@/content/data/inflation-consumer-prices-annual.json'
 import exchangeRateUsdAnnual from '@/content/data/exchange-rate-usd-official-annual.json'
+import publicDebtDmo from '@/content/data/public-debt-dmo.json'
 
 // ─── Schema ────────────────────────────────────────────────────────
 
@@ -49,9 +50,15 @@ const SourceSchema = z.object({
   permission: z.string().nullable().optional(),
 })
 
+export const DatasetKind = z.enum([
+  'series',    // re-hosted, chartable observations (licence permits)
+  'reference', // link-only source guide: no re-hosted figures
+])
+
 export const DatasetSchema = z
   .object({
     slug: z.string().regex(/^[a-z0-9-]+$/),
+    kind: DatasetKind.default('series'),
     title: z.string(),
     shortTitle: z.string().optional(),
     category: z.string(),
@@ -67,9 +74,22 @@ export const DatasetSchema = z
     revisionPolicy: z.string().optional(),
     caveats: z.array(z.string()).default([]),
     relatedTopicSlugs: z.array(z.string()).default([]),
-    observations: z.array(ObservationSchema).min(1),
+    /** For `reference` datasets: the series the official source publishes. */
+    sourceSeries: z.array(z.string()).default([]),
+    observations: z.array(ObservationSchema).default([]),
   })
   .superRefine((d, ctx) => {
+    // A re-hosted series must carry observations; a reference must not (we do
+    // not re-host figures for link-only sources).
+    if (d.kind === 'series' && d.observations.length === 0) {
+      ctx.addIssue({ code: 'custom', message: `Series "${d.slug}" has no observations` })
+    }
+    if (d.kind === 'reference' && d.observations.length > 0) {
+      ctx.addIssue({ code: 'custom', message: `Reference "${d.slug}" must not re-host observations` })
+    }
+    if (d.kind === 'reference' && d.downloadable) {
+      ctx.addIssue({ code: 'custom', message: `Reference "${d.slug}" cannot be downloadable` })
+    }
     // Invariant: unique, sorted periods (no silent de-dup / reordering).
     const periods = d.observations.map((o) => o.period)
     if (new Set(periods).size !== periods.length) {
@@ -86,7 +106,7 @@ export type Observation = z.infer<typeof ObservationSchema>
 
 // ─── Registry (validated at module load) ───────────────────────────
 
-const RAW_DATASETS: unknown[] = [inflationCpiAnnual, exchangeRateUsdAnnual]
+const RAW_DATASETS: unknown[] = [inflationCpiAnnual, exchangeRateUsdAnnual, publicDebtDmo]
 
 const DATASETS: Dataset[] = RAW_DATASETS.map((raw) => {
   const parsed = DatasetSchema.safeParse(raw)

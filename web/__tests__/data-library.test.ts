@@ -36,6 +36,28 @@ describe('registry loads and validates', () => {
     // The 2023 float must be documented, not silently smoothed.
     expect(fx!.caveats.join(' ')).toMatch(/float/i)
   })
+
+  it('public debt (DMO) is a link-only reference with no re-hosted figures', () => {
+    const debt = getDataset('public-debt-dmo')
+    expect(debt).toBeDefined()
+    expect(debt!.kind).toBe('reference')
+    expect(debt!.downloadable).toBe(false)
+    expect(debt!.observations.length).toBe(0)
+    expect(debt!.sourceSeries.length).toBeGreaterThan(0)
+  })
+
+  it('rejects a reference that tries to re-host observations', () => {
+    const bad = {
+      ...getDataset('public-debt-dmo')!,
+      observations: [{ period: '2024', value: 1, status: 'OFFICIAL' as const }],
+    }
+    expect(DatasetSchema.safeParse(bad).success).toBe(false)
+  })
+
+  it('rejects a reference marked downloadable', () => {
+    const bad = { ...getDataset('public-debt-dmo')!, downloadable: true }
+    expect(DatasetSchema.safeParse(bad).success).toBe(false)
+  })
 })
 
 describe('governance invariants', () => {
