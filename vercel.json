@@ -1,6 +1,6 @@
 {
   "framework": "nextjs",
   "installCommand": "npm install && cd web && npm install --legacy-peer-deps",
-  "buildCommand": "cd web && npm run build",
+  "buildCommand": "cd web && if [ \"$VERCEL_ENV\" = \"production\" ] && [ -n \"$DIRECT_DATABASE_URL\" ]; then DATABASE_URL=\"$DIRECT_DATABASE_URL\" npx prisma migrate deploy && if [ -f prisma/phase-b-taxonomy.ts ]; then DATABASE_URL=\"$DIRECT_DATABASE_URL\" npx tsx prisma/phase-b-taxonomy.ts; fi; fi && npm run build",
   "outputDirectory": "web/.next"
 }
