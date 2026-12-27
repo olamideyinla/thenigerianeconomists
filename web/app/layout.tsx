@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Script from 'next/script'
+import { SITE_NAME, SITE_DESCRIPTION, SITE_LOCALE, siteUrl } from '@/lib/seo'
 import {
   Fraunces,
   Newsreader,
@@ -16,6 +17,7 @@ import '@/styles/styles-pages.css'
 import '@/styles/styles-reader.css'
 import '@/styles/styles-desktop.css'
 import '@/styles/styles-media.css'
+import '@/styles/styles-home.css'
 import '@/styles/globals.css'
 
 /* ── Fonts (self-hosted via next/font) ──────────────────────────── */
@@ -70,27 +72,32 @@ const geistMono = Geist_Mono({
 
 /* ── Metadata ───────────────────────────────────────────────────── */
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+const SITE_URL = siteUrl()
 
 export const metadata: Metadata = {
   title: {
-    default: 'The Nigerian Economists',
-    template: '%s | The Nigerian Economists',
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: 'Rigorous economic analysis and commentary on Nigeria and Africa.',
+  description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
+  alternates: {
+    types: {
+      'application/rss+xml': [{ url: '/feed.xml', title: `${SITE_NAME} — RSS` }],
+    },
+  },
   openGraph: {
-    siteName: 'The Nigerian Economists',
-    title: 'The Nigerian Economists',
-    description: 'Rigorous economic analysis and commentary on Nigeria and Africa.',
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
     url: SITE_URL,
     type: 'website',
-    locale: 'en_US',
+    locale: SITE_LOCALE,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'The Nigerian Economists',
-    description: 'Rigorous economic analysis and commentary on Nigeria and Africa.',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
   },
 }
 

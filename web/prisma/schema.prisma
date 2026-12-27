@@ -131,6 +131,13 @@ model Author {
   email       String?  // contact email for editorial notifications
   twitter     String?
   linkedin    String?
+  // ── Verified profile fields (editor-entered; never fabricated) ──
+  // All optional: rendered on the public profile only when populated.
+  website           String?  // approved personal/professional website
+  orcid             String?  // ORCID iD, e.g. "0000-0002-1825-0097"
+  credentials       String?  // verified qualifications (e.g. "PhD Economics, LSE")
+  researchInterests String?  // comma/newline-separated interests
+  affiliationPublic Boolean  @default(true) // show affiliation only with permission
   isStaff     Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

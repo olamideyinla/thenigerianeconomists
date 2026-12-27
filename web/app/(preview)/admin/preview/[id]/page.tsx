@@ -22,6 +22,13 @@ import '@/styles/globals.css'
 
 export const dynamic = 'force-dynamic'
 
+// Defence in depth: this route is behind auth middleware and disallowed in
+// robots.txt, but we also emit an explicit noindex so an unpublished preview
+// can never be indexed if it is ever reached directly.
+export const metadata = {
+  robots: { index: false, follow: false },
+}
+
 /**
  * Best-effort readable fallback when MDX compilation fails.
  * Strips Markdown/MDX markers and renders the text as styled paragraphs

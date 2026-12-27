@@ -2,12 +2,13 @@ import Link from 'next/link'
 
 export const metadata = { title: 'Subscription confirmed — The Nigerian Economist' }
 
-export default function ConfirmedPage({
+export default async function ConfirmedPage({
   searchParams,
 }: {
-  searchParams: { status?: string }
+  searchParams: Promise<{ status?: string }>
 }) {
-  const invalid = searchParams.status === 'invalid'
+  const { status } = await searchParams
+  const invalid = status === 'invalid'
 
   return (
     <div style={{ maxWidth: 580, margin: '80px auto', padding: '0 24px', textAlign: 'center', fontFamily: 'system-ui, sans-serif' }}>

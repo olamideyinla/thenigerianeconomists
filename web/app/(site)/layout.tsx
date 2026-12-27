@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { db } from '@/lib/db'
 import { SiteHeader } from '@/components/reader/SiteHeader'
+import { organizationSchema, websiteSchema, jsonLd } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,14 +15,27 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     },
   })
 
-  const topics = topicsRaw.map((t) => ({
-    slug: t.slug,
-    name: t.name,
-    count: t._count.articles,
-  }))
+  // Only surface topics that have published content in the nav drawer —
+  // empty reserved stubs and the zero-assignment flagship stay out.
+  const topics = topicsRaw
+    .filter((t) => t._count.articles > 0)
+    .map((t) => ({
+      slug: t.slug,
+      name: t.name,
+      count: t._count.articles,
+    }))
 
   return (
     <>
+      {/* Sitewide structured data: Organization + WebSite (with SearchAction) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema()) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema()) }}
+      />
       <SiteHeader topics={topics} />
       <main>{children}</main>
       <footer className="site-foot" aria-label="Site footer">
@@ -45,6 +59,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <nav aria-label="Read">
             <span className="kicker">Read</span>
             <ul>
+              <li><Link href="/topics/nigerias-economy">Nigeria&#8217;s Economy</Link></li>
               <li><Link href="/">Latest articles</Link></li>
               <li><Link href="/synthesis">The Synthesis</Link></li>
               <li><Link href="/rebuttals">Rebuttal index</Link></li>

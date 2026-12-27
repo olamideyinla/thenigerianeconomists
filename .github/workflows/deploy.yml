@@ -26,6 +26,16 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
 
+      - name: Run data migrations
+        # Idempotent data scripts (safe to re-run on every deploy). These
+        # reshape data — not schema — so they run after `migrate deploy` and
+        # before the Vercel deploy, so the DB is consistent with the code
+        # (e.g. topic redirects) that goes live. Add new idempotent scripts
+        # to this step as they are introduced.
+        run: cd web && npx tsx prisma/phase-b-taxonomy.ts
+        env:
+          DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+
       - name: Deploy to Vercel (build only — no migrations)
         run: npx vercel --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
         env:

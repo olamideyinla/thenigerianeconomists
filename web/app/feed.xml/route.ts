@@ -1,11 +1,11 @@
 import { db } from '@/lib/db'
+import { siteUrl, publicArticleListWhere, SITE_NAME, SITE_DESCRIPTION } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-const SITE_TITLE = 'The Nigerian Economists'
-const SITE_DESC =
-  'Rigorous economic analysis and commentary on Nigeria and Africa.'
+const BASE = siteUrl()
+const SITE_TITLE = SITE_NAME
+const SITE_DESC = SITE_DESCRIPTION
 
 function escapeXml(str: string): string {
   return str
@@ -18,7 +18,7 @@ function escapeXml(str: string): string {
 
 export async function GET() {
   const articles = await db.article.findMany({
-    where: { status: 'PUBLISHED' },
+    where: publicArticleListWhere(),
     include: {
       author: { select: { name: true } },
       topic: { select: { name: true } },
@@ -40,7 +40,7 @@ export async function GET() {
       <title>${title}</title>
       <link>${url}</link>
       <description>${desc}</description>
-      <author>${author}</author>
+      <dc:creator>${author}</dc:creator>
       <category>${category}</category>
       ${pubDate ? `<pubDate>${pubDate}</pubDate>` : ''}
       <guid isPermaLink="true">${url}</guid>
@@ -54,13 +54,14 @@ export async function GET() {
       : new Date().toUTCString()
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>${escapeXml(SITE_TITLE)}</title>
     <link>${BASE}</link>
     <description>${escapeXml(SITE_DESC)}</description>
-    <language>en</language>
+    <language>en-NG</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>
+    <generator>The Nigerian Economists</generator>
     <atom:link href="${BASE}/feed.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
