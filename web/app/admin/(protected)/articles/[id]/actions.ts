@@ -9,6 +9,8 @@ import { getResend, sendEmail } from '@/lib/email'
 import { ArticlePublishedEmail } from '@/emails/ArticlePublishedEmail'
 import { htmlToMdx, sanitizeMdx } from '@/lib/html-to-mdx'
 import { runEditorialQa, type QaFinding } from '@/lib/editorial-qa'
+import { pingIndexNow } from '@/lib/indexnow'
+import { absoluteUrl } from '@/lib/seo'
 
 // ── Auth guard ────────────────────────────────────────────────────
 
@@ -171,6 +173,13 @@ export async function publishArticle(id: string): Promise<{ errors?: string[] }>
   revalidatePath(`/admin/articles`)
   revalidatePath(`/admin/articles/${id}`)
   revalidatePath(`/articles/${article.slug}`)
+
+  // ── IndexNow (opt-in; no-op without INDEXNOW_KEY) — instant indexing ──
+  void pingIndexNow([
+    absoluteUrl(`/articles/${article.slug}`),
+    absoluteUrl('/'),
+    absoluteUrl(`/topics/${article.topic.slug}`),
+  ]).catch((e) => console.error('[indexnow] publish ping failed', e))
 
   // ── Author published notification ────────────────────────────────
   void notifyAuthorPublished(article).catch(

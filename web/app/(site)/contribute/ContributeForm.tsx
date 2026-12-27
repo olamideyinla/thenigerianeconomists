@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
+import { track } from '@/lib/analytics'
 
 // SSR disabled — Tiptap uses browser APIs (contenteditable, clipboard)
 const RichArticleEditor = dynamic(
@@ -83,6 +84,7 @@ export function ContributeForm({ userName, userEmail }: Props) {
         return
       }
       setSubmitted(true)
+      track('Contribution Submitted')
     } catch {
       setError('Unexpected error. Please try again.')
     } finally {
