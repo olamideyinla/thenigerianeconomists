@@ -19,6 +19,7 @@ export function ReferencesList({ refs, activeN }: ReferencesListProps) {
             <li
               key={i}
               id={`ref-${n}`}
+              tabIndex={-1}
               className={`ref-item${activeN === n ? ' active' : ''}`}
             >
               <span className="ref-num">{n}</span>

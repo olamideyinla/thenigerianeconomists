@@ -20,12 +20,17 @@ export function DataTableFigure({ table }: DataTableFigureProps) {
   }
 
   return (
-    <div className="article-table-wrap">
+    <div
+      className="article-table-wrap"
+      role="region"
+      aria-label="Data table — scroll horizontally to see all columns"
+      tabIndex={0}
+    >
       <table className="article-table">
         <thead>
           <tr>
             {headers.map((h, i) => (
-              <th key={i} className={isNum(i) ? 'num' : undefined}>
+              <th key={i} scope="col" className={isNum(i) ? 'num' : undefined}>
                 {h}
               </th>
             ))}
