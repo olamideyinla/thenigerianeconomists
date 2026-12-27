@@ -27,6 +27,15 @@ describe('registry loads and validates', () => {
       expect(d.source.attribution).toBeTruthy()
     }
   })
+
+  it('includes the exchange-rate dataset, typed as a nominal price (not a rate)', () => {
+    const fx = getDataset('exchange-rate-usd-official-annual')
+    expect(fx).toBeDefined()
+    expect(fx!.valueType).toBe('nominal')
+    expect(fx!.unit).toBe('NGN/US$')
+    // The 2023 float must be documented, not silently smoothed.
+    expect(fx!.caveats.join(' ')).toMatch(/float/i)
+  })
 })
 
 describe('governance invariants', () => {

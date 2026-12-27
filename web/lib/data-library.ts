@@ -9,6 +9,7 @@
 
 import { z } from 'zod'
 import inflationCpiAnnual from '@/content/data/inflation-consumer-prices-annual.json'
+import exchangeRateUsdAnnual from '@/content/data/exchange-rate-usd-official-annual.json'
 
 // ─── Schema ────────────────────────────────────────────────────────
 
@@ -85,7 +86,7 @@ export type Observation = z.infer<typeof ObservationSchema>
 
 // ─── Registry (validated at module load) ───────────────────────────
 
-const RAW_DATASETS: unknown[] = [inflationCpiAnnual]
+const RAW_DATASETS: unknown[] = [inflationCpiAnnual, exchangeRateUsdAnnual]
 
 const DATASETS: Dataset[] = RAW_DATASETS.map((raw) => {
   const parsed = DatasetSchema.safeParse(raw)
