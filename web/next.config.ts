@@ -34,8 +34,29 @@ const CSP = [
   "upgrade-insecure-requests",
 ].join('; ')
 
+// Phase-B topic-slug consolidation: 301 old topic URLs to their new pillar so
+// no ranking or inbound link is lost. Article URLs are unaffected.
+const TOPIC_REDIRECTS = [
+  { from: '/topics/fx', to: '/topics/monetary-policy' },
+  { from: '/topics/subsidy', to: '/topics/energy-economics' },
+  { from: '/topics/labour', to: '/topics/labour-economics' },
+  { from: '/topics/fiscal', to: '/topics/fiscal-policy' },
+  { from: '/topics/subnation', to: '/topics/fiscal-policy' },
+  { from: '/topics/health', to: '/topics/development-economics' },
+  { from: '/topics/welfare', to: '/topics/development-economics' },
+]
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
+
+  async redirects() {
+    return TOPIC_REDIRECTS.map((r) => ({
+      source: r.from,
+      destination: r.to,
+      permanent: true,
+    }))
+  },
+
   images: {
     remotePatterns: hostname
       ? [{ protocol: 'https', hostname }]

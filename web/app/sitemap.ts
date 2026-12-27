@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { db } from '@/lib/db'
 import { siteUrl, publicArticleListWhere } from '@/lib/seo'
+import { FLAGSHIP_SLUG } from '@/lib/topic-hubs'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +18,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.author.findMany({
       select: { slug: true, updatedAt: true },
     }),
+    // Only index topic hubs that have content (plus the flagship).
+    // Empty reserved stubs are noindex and must stay out of the sitemap.
     db.topic.findMany({
+      where: {
+        OR: [
+          { articles: { some: publicArticleListWhere(now) } },
+          { slug: FLAGSHIP_SLUG },
+        ],
+      },
       select: { slug: true },
     }),
     db.synthesis.findMany({

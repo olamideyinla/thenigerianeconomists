@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { Prisma } from '@prisma/client'
 import Link from 'next/link'
 import { db } from '@/lib/db'
 import { format } from 'date-fns'
@@ -10,11 +11,20 @@ import {
   absoluteUrl,
   SITE_NAME,
 } from '@/lib/seo'
-import { getTopicHub } from '@/lib/topic-hubs'
+import { getTopicHub, FLAGSHIP_SLUG } from '@/lib/topic-hubs'
 
 export const dynamic = 'force-dynamic'
 
 const PAGE_SIZE = 10
+
+// Shared article shape for hub lists (one definition → identical types for
+// both the per-topic query and the flagship aggregate query).
+const articleListSelect = {
+  id: true, slug: true, kicker: true, headline: true, deck: true,
+  publishedAt: true, readMinutes: true, wordCount: true, viewCount: true,
+  author: { select: { name: true, slug: true } },
+  _count: { select: { references: true, figures: true, rebuttedBy: true, endorsements: true } },
+} satisfies Prisma.ArticleSelect
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -62,7 +72,8 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const description =
     intro ?? `Economic analysis and commentary on ${topic.name} from ${SITE_NAME}.`
   const canonical = page > 1 ? `/topics/${slug}?page=${page}` : `/topics/${slug}`
-  const isEmpty = topic._count.articles === 0
+  // The flagship aggregates site-wide analysis, so it is never "empty".
+  const isEmpty = topic._count.articles === 0 && slug !== FLAGSHIP_SLUG
 
   return {
     title: page > 1 ? `${topic.name} — page ${page}` : topic.name,
@@ -85,6 +96,8 @@ export default async function TopicPage({ params, searchParams }: PageProps) {
   const { page: pageRaw } = await searchParams
   const page = parsePage(pageRaw)
 
+  const isFlagship = slug === FLAGSHIP_SLUG
+
   const [topic, allTopics] = await Promise.all([
     db.topic.findUnique({
       where: { slug },
@@ -92,14 +105,7 @@ export default async function TopicPage({ params, searchParams }: PageProps) {
         articles: {
           where: publicArticleListWhere(),
           orderBy: { publishedAt: 'desc' },
-          select: {
-            id: true, slug: true, kicker: true, headline: true, deck: true,
-            publishedAt: true, readMinutes: true, wordCount: true, viewCount: true,
-            author: { select: { name: true, slug: true } },
-            _count: {
-              select: { references: true, figures: true, rebuttedBy: true, endorsements: true },
-            },
-          },
+          select: articleListSelect,
         },
       },
     }),
@@ -116,7 +122,17 @@ export default async function TopicPage({ params, searchParams }: PageProps) {
 
   const hub = getTopicHub(slug)
   const intro = topic.description ?? hub?.intro
-  const articles = topic.articles
+
+  // The flagship hub has no directly-assigned articles; it curates the most
+  // significant analysis from across the whole publication.
+  const articles = isFlagship
+    ? await db.article.findMany({
+        where: publicArticleListWhere(),
+        orderBy: { publishedAt: 'desc' },
+        take: 40,
+        select: articleListSelect,
+      })
+    : topic.articles
   const isEmpty = articles.length === 0
 
   // ── Foundational pick (real signals; optional config override) ────
@@ -192,7 +208,7 @@ export default async function TopicPage({ params, searchParams }: PageProps) {
 
       {/* ── Header: intro + count + sub-nav ──────────────────────── */}
       <header className="topic-head">
-        <span className="kicker kicker-accent">Topic hub</span>
+        <span className="kicker kicker-accent">{isFlagship ? 'Overview' : 'Topic hub'}</span>
         <h1 className="topic-title">{topic.name}</h1>
         {intro && <p className="topic-intro">{intro}</p>}
         <p className="topic-count">
