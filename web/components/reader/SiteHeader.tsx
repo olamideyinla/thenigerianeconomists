@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { Masthead } from './Masthead'
 import { SideMenu } from './SideMenu'
-import { SplashOverlay } from './SplashOverlay'
 import { SearchModal } from './SearchModal'
 
 interface TopicItem {
@@ -22,7 +21,8 @@ export function SiteHeader({ topics }: SiteHeaderProps) {
 
   return (
     <>
-      <SplashOverlay />
+      {/* The full-screen splash overlay was retired: it occluded the LCP
+          element for ~900ms on load. The wordmark lives in the masthead. */}
       <Masthead
         onMenu={() => setMenuOpen(true)}
         onSearch={() => setSearchOpen(true)}

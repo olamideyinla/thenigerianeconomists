@@ -36,8 +36,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema()) }}
       />
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <SiteHeader topics={topics} />
-      <main>{children}</main>
+      <main id="main-content" tabIndex={-1}>{children}</main>
       <footer className="site-foot" aria-label="Site footer">
         <div className="sf-wordmark">
           <span className="sf-the">The</span>

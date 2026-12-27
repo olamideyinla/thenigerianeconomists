@@ -45,6 +45,7 @@ const publicSans = Public_Sans({
 const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
   display: 'swap',
+  preload: false, // decorative; not needed for first paint
   variable: '--font-instrument',
   weight: '400',
   style: ['normal', 'italic'],
@@ -53,6 +54,7 @@ const instrumentSerif = Instrument_Serif({
 const sourceSerif4 = Source_Serif_4({
   subsets: ['latin'],
   display: 'swap',
+  preload: false, // secondary body face; loads on use
   variable: '--font-source-serif',
   style: ['normal', 'italic'],
   axes: ['opsz'],
@@ -61,12 +63,14 @@ const sourceSerif4 = Source_Serif_4({
 const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ['latin'],
   display: 'swap',
+  preload: false, // decorative display face
   variable: '--font-bricolage',
 })
 
 const geistMono = Geist_Mono({
   subsets: ['latin'],
   display: 'swap',
+  preload: false, // code/monospace only
   variable: '--font-geist-mono',
 })
 
