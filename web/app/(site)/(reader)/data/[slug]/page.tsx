@@ -58,6 +58,11 @@ export default async function DatasetPage({ params }: PageProps) {
 
   const chartData = d.observations.map((o) => ({ period: o.period, value: o.value }))
 
+  // Sibling datasets to cross-link (e.g. nominal ↔ real), resolved to live ones.
+  const relatedDatasets = d.relatedDatasetSlugs
+    .map((s) => getDataset(s))
+    .filter((x): x is NonNullable<typeof x> => !!x)
+
   // schema.org Dataset
   const datasetLd = {
     '@context': 'https://schema.org',
@@ -185,6 +190,23 @@ export default async function DatasetPage({ params }: PageProps) {
         {d.revisionPolicy && <p className="ds-prose">{d.revisionPolicy}</p>}
         {d.primarySourceNote && <p className="ds-prose ds-prose-muted">{d.primarySourceNote}</p>}
       </section>
+
+      {/* Related series (e.g. nominal ↔ real) */}
+      {relatedDatasets.length > 0 && (
+        <section className="ds-section" aria-labelledby="ds-sibling-h">
+          <h2 id="ds-sibling-h" className="home-section-title">Related series</h2>
+          <ul className="ds-related">
+            {relatedDatasets.map((r) => (
+              <li key={r.slug}>
+                <Link href={`/data/${r.slug}`} className="ds-related-link">
+                  <span className="ds-related-kicker">{r.category} · {r.valueType}</span>
+                  <span className="ds-related-head">{r.shortTitle ?? r.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Explanatory notes / caveats */}
       {d.caveats.length > 0 && (

@@ -58,6 +58,33 @@ describe('registry loads and validates', () => {
     const bad = { ...getDataset('public-debt-dmo')!, downloadable: true }
     expect(DatasetSchema.safeParse(bad).success).toBe(false)
   })
+
+  it('ships GDP as distinct nominal and real series that never merge', () => {
+    const nominal = getDataset('gdp-current-usd-annual')
+    const real = getDataset('gdp-constant-usd-annual')
+    expect(nominal?.valueType).toBe('nominal')
+    expect(real?.valueType).toBe('real')
+    // Cross-linked to each other so readers don't confuse them.
+    expect(nominal!.relatedDatasetSlugs).toContain('gdp-constant-usd-annual')
+    expect(real!.relatedDatasetSlugs).toContain('gdp-current-usd-annual')
+  })
+
+  it('GDP integrity check: 2015 base-year value matches in both series', () => {
+    const nominal = getDataset('gdp-current-usd-annual')!
+    const real = getDataset('gdp-constant-usd-annual')!
+    const n2015 = nominal.observations.find((o) => o.period === '2015')!.value
+    const r2015 = real.observations.find((o) => o.period === '2015')!.value
+    expect(n2015).toBe(r2015)
+  })
+
+  it('GDP demonstrates nominal≠real: nominal falls but real rises 2022→2024', () => {
+    const nominal = getDataset('gdp-current-usd-annual')!
+    const real = getDataset('gdp-constant-usd-annual')!
+    const n = (p: string) => nominal.observations.find((o) => o.period === p)!.value!
+    const r = (p: string) => real.observations.find((o) => o.period === p)!.value!
+    expect(n('2024')).toBeLessThan(n('2022')) // nominal US$ collapses (float)
+    expect(r('2024')).toBeGreaterThan(r('2022')) // real output grows
+  })
 })
 
 describe('governance invariants', () => {

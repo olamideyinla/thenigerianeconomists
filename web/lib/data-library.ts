@@ -11,6 +11,8 @@ import { z } from 'zod'
 import inflationCpiAnnual from '@/content/data/inflation-consumer-prices-annual.json'
 import exchangeRateUsdAnnual from '@/content/data/exchange-rate-usd-official-annual.json'
 import publicDebtDmo from '@/content/data/public-debt-dmo.json'
+import gdpCurrentUsd from '@/content/data/gdp-current-usd-annual.json'
+import gdpConstantUsd from '@/content/data/gdp-constant-usd-annual.json'
 
 // ─── Schema ────────────────────────────────────────────────────────
 
@@ -74,6 +76,8 @@ export const DatasetSchema = z
     revisionPolicy: z.string().optional(),
     caveats: z.array(z.string()).default([]),
     relatedTopicSlugs: z.array(z.string()).default([]),
+    /** Sibling datasets to cross-link (e.g. nominal ↔ real of the same measure). */
+    relatedDatasetSlugs: z.array(z.string()).default([]),
     /** For `reference` datasets: the series the official source publishes. */
     sourceSeries: z.array(z.string()).default([]),
     observations: z.array(ObservationSchema).default([]),
@@ -106,7 +110,13 @@ export type Observation = z.infer<typeof ObservationSchema>
 
 // ─── Registry (validated at module load) ───────────────────────────
 
-const RAW_DATASETS: unknown[] = [inflationCpiAnnual, exchangeRateUsdAnnual, publicDebtDmo]
+const RAW_DATASETS: unknown[] = [
+  inflationCpiAnnual,
+  exchangeRateUsdAnnual,
+  publicDebtDmo,
+  gdpCurrentUsd,
+  gdpConstantUsd,
+]
 
 const DATASETS: Dataset[] = RAW_DATASETS.map((raw) => {
   const parsed = DatasetSchema.safeParse(raw)
