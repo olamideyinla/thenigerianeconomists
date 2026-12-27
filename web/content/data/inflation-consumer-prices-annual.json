@@ -1,0 +1,53 @@
+{
+  "slug": "inflation-consumer-prices-annual",
+  "title": "Nigeria inflation — consumer prices (annual %)",
+  "shortTitle": "Inflation (annual %)",
+  "category": "Inflation",
+  "description": "Annual consumer-price inflation for Nigeria, period average. This is the rate of change of the consumer price index — not the index level and not a naira amount. It is a World Bank-compiled series; the authoritative national source is the National Bureau of Statistics (NBS).",
+  "unit": "%",
+  "unitLabel": "Annual %, period average",
+  "valueType": "rate",
+  "frequency": "Annual",
+  "downloadable": true,
+  "source": {
+    "name": "World Bank Open Data",
+    "organization": "The World Bank",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=NG",
+    "apiUrl": "https://api.worldbank.org/v2/country/NGA/indicator/FP.CPI.TOTL.ZG?format=json",
+    "retrievedAt": "2026-12-27",
+    "sourceLastUpdated": "2026-12-16",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://data.worldbank.org/summary-terms-of-use",
+    "attribution": "The World Bank: World Development Indicators: Inflation, consumer prices (annual %) (FP.CPI.TOTL.ZG)",
+    "permission": null
+  },
+  "primarySourceNote": "The authoritative national source for Nigerian inflation is the National Bureau of Statistics (NBS) Consumer Price Index release. The World Bank compiles this annual series from IMF and national sources; figures can differ from a given NBS monthly print because of timing, aggregation (period average vs year-on-year) and vintage.",
+  "methodology": "Inflation measured by the annual percentage change in the consumer price index, using the period-average price level for each year. The CPI tracks the cost of a fixed basket of consumer goods and services to the average consumer.",
+  "revisionPolicy": "The series is revised as national data are updated. Note a structural break: in 2025 the NBS rebased its CPI to a 2024=100 base period. Inflation figures computed on the new base are not directly comparable with the older base; the two should never be spliced into a single continuous series without explicit adjustment.",
+  "caveats": [
+    "This is an inflation RATE (percent change), not the price index level and not a naira value.",
+    "Period-average basis — it differs from a single month's year-on-year NBS headline figure.",
+    "World Bank-compiled: the most recent year may be a World Bank estimate rather than a final NBS print.",
+    "Do not compare pre-2025 and post-rebasing (2024=100) NBS figures as a continuous series."
+  ],
+  "relatedTopicSlugs": ["inflation", "monetary-policy"],
+  "observations": [
+    { "period": "2010", "value": 13.74, "status": "REPORTED" },
+    { "period": "2011", "value": 10.83, "status": "REPORTED" },
+    { "period": "2012", "value": 12.22, "status": "REPORTED" },
+    { "period": "2013", "value": 8.5, "status": "REPORTED" },
+    { "period": "2014", "value": 8.05, "status": "REPORTED" },
+    { "period": "2015", "value": 9.01, "status": "REPORTED" },
+    { "period": "2016", "value": 15.7, "status": "REPORTED" },
+    { "period": "2017", "value": 16.5, "status": "REPORTED" },
+    { "period": "2018", "value": 12.1, "status": "REPORTED" },
+    { "period": "2019", "value": 11.4, "status": "REPORTED" },
+    { "period": "2020", "value": 13.25, "status": "REPORTED" },
+    { "period": "2021", "value": 16.95, "status": "REPORTED" },
+    { "period": "2022", "value": 18.85, "status": "REPORTED" },
+    { "period": "2023", "value": 24.66, "status": "REPORTED" },
+    { "period": "2024", "value": 33.24, "status": "REPORTED" },
+    { "period": "2025", "value": 23.01, "status": "ESTIMATE", "note": "Most recent year; may be a World Bank estimate pending final national data." }
+  ]
+}

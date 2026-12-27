@@ -1,0 +1,42 @@
+{
+  "slug": "energy-costs-nbs",
+  "kind": "reference",
+  "title": "Nigeria energy costs — NBS fuel price watch",
+  "shortTitle": "Energy costs (NBS)",
+  "category": "Energy Costs",
+  "description": "Average retail prices of petrol, diesel, kerosene and cooking gas, surveyed monthly by the NBS across the 36 states and the FCT. The NBS's terms do not permit us to redistribute the figures, so this is a source guide — what is published, how to read it, and where to get it. We do not re-host or restate the numbers, and we do not quote a current price here because they change every month.",
+  "unit": "NGN",
+  "unitLabel": "Average retail price, naira (per litre; cooking gas per cylinder)",
+  "valueType": "nominal",
+  "frequency": "Monthly",
+  "downloadable": false,
+  "source": {
+    "name": "National Bureau of Statistics (NBS)",
+    "organization": "National Bureau of Statistics, Nigeria",
+    "url": "https://www.nigerianstat.gov.ng",
+    "retrievedAt": "2026-12-27",
+    "license": "No open licence for redistribution — link to source only; figures not redistributed.",
+    "attribution": "National Bureau of Statistics (NBS), Nigeria — monthly PMS/Diesel/Kerosene/Cooking Gas Price Watch."
+  },
+  "primarySourceNote": "The NBS publishes monthly Price Watch reports built from surveys across all 774 local government areas. Pricing policy is set/regulated through the NMDPRA (downstream regulator) and NNPC. These are link-only under NBS terms.",
+  "methodology": "Each month the NBS surveys retail outlets across the 36 states and the FCT and reports the average retail price of each product: Premium Motor Spirit (petrol, ₦/litre), Automotive Gas Oil (diesel, ₦/litre), Household Kerosene (₦/litre) and Liquefied Petroleum Gas (cooking gas, ₦ per cylinder).",
+  "revisionPolicy": "Published monthly; a month's figures may be revised. These are survey averages, so they differ from any single station's price and from regulated/official pump prices.",
+  "caveats": [
+    "We do not re-host NBS figures — use the official monthly price watch.",
+    "Petrol (PMS), diesel (AGO), kerosene (HHK) and cooking gas (LPG) are DIFFERENT products with different prices and drivers — never conflate them.",
+    "These are average RETAIL survey prices across states — not a single national regulated price and not the import/landing cost.",
+    "Pricing regime matters: petrol moved from a regulated, subsidised price toward a nominally deregulated one after the 2023 subsidy removal, but implicit subsidisation has recurred — read 'deregulated' prices with care (see the Energy Economics analysis).",
+    "Nominal naira prices: increases partly reflect the naira's depreciation on imported fuel, not only domestic policy — see the Exchange Rates dataset.",
+    "Press figures are secondary; cite the NBS monthly price watch."
+  ],
+  "sourceSeries": [
+    "Premium Motor Spirit (petrol/PMS) — average retail price, ₦/litre",
+    "Automotive Gas Oil (diesel/AGO) — average retail price, ₦/litre",
+    "Household Kerosene (HHK) — average retail price, ₦/litre",
+    "Liquefied Petroleum Gas (cooking gas/LPG) — refill price, ₦ per cylinder",
+    "State-by-state breakdowns (36 states + FCT)"
+  ],
+  "relatedTopicSlugs": ["energy-economics"],
+  "relatedDatasetSlugs": ["exchange-rate-usd-official-annual", "inflation-consumer-prices-annual"],
+  "observations": []
+}

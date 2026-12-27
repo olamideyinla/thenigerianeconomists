@@ -294,6 +294,8 @@ export default async function ArticlePage({ params }: PageProps) {
       twitter: article.author.twitter,
       linkedin: article.author.linkedin,
     },
+    abstract: article.excerpt,
+    wordCount: article.wordCount,
   })
 
   const breadcrumbLd = breadcrumbSchema([
@@ -376,6 +378,14 @@ export default async function ArticlePage({ params }: PageProps) {
             initialLiked={!!userEndorsement}
             isAuthenticated={!!userId}
           />
+
+          {/* ── "In short" summary (author/editor-written excerpt) ── */}
+          {article.excerpt && article.excerpt.trim() !== (article.deck ?? '').trim() && (
+            <aside className="article-summary" aria-label="In short">
+              <span className="article-summary-label">In short</span>
+              <p>{article.excerpt}</p>
+            </aside>
+          )}
 
           {/* ── MDX body ──────────────────────────────────────── */}
           <div className="article-body">{content}</div>

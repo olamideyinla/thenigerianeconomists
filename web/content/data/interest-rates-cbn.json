@@ -1,0 +1,41 @@
+{
+  "slug": "interest-rates-cbn",
+  "kind": "reference",
+  "title": "Nigeria interest rates — CBN policy and money-market rates",
+  "shortTitle": "Interest rates (CBN)",
+  "category": "Interest Rates",
+  "description": "Nigeria's benchmark interest rate is the Monetary Policy Rate (MPR), set by the CBN's Monetary Policy Committee. The CBN also publishes money-market rates. Their terms do not permit us to redistribute the figures, so this is a source guide — what is published, how to read it, and where to get it. We do not re-host or restate the numbers, and we do not quote a current level here because it changes at each MPC meeting.",
+  "unit": "%",
+  "unitLabel": "Per cent per annum",
+  "valueType": "rate",
+  "frequency": "Policy: per MPC meeting · Market: daily/monthly",
+  "downloadable": false,
+  "source": {
+    "name": "Central Bank of Nigeria (CBN)",
+    "organization": "Central Bank of Nigeria",
+    "url": "https://www.cbn.gov.ng/MonetaryPolicy/decisions.asp",
+    "retrievedAt": "2026-12-27",
+    "license": "No open licence published — link to source only; figures not redistributed.",
+    "attribution": "Central Bank of Nigeria (CBN) — Monetary Policy Committee communiqués and Money & Credit Statistics."
+  },
+  "primarySourceNote": "The CBN is the authoritative source. The MPR and related parameters are announced in the MPC communiqué after each meeting; money-market rates (inter-bank, OBB, Treasury bills) are published in the CBN's Money & Credit Statistics at cbn.gov.ng/rates/mnymktind.asp.",
+  "methodology": "The MPR is the policy rate the MPC sets to anchor short-term interest rates, surrounded by an asymmetric standing-facilities corridor. The Cash Reserve Ratio (CRR) and Liquidity Ratio are separate quantitative tools. Money-market rates (the inter-bank call rate, open buy-back and Treasury-bill rates) are market outcomes that respond to liquidity.",
+  "revisionPolicy": "The MPR changes only when the MPC decides (meetings are roughly bi-monthly); market rates change daily. Historic MPC decisions are listed on the CBN decisions page.",
+  "caveats": [
+    "We do not re-host CBN figures — use the official MPC communiqué or statistics.",
+    "The MPR is the POLICY rate set by the MPC — NOT the rate banks charge borrowers (lending rates are typically much higher) and NOT the inter-bank market rate.",
+    "Market rates (inter-bank call, OBB, Treasury bills) move with liquidity and can sit well above or below the MPR.",
+    "These are NOMINAL rates; the REAL interest rate subtracts inflation (see the Inflation dataset) and can be negative when inflation exceeds the rate.",
+    "CRR and the Liquidity Ratio are quantitative requirements, not interest rates — do not read them as rates.",
+    "Press figures are secondary; cite the CBN MPC communiqué."
+  ],
+  "sourceSeries": [
+    "Monetary Policy Rate (MPR) — the MPC's benchmark policy rate",
+    "Cash Reserve Ratio (CRR) and Liquidity Ratio",
+    "Asymmetric standing-facilities corridor around the MPR",
+    "Money-market rates: inter-bank call rate, open buy-back (OBB), Treasury-bill rates"
+  ],
+  "relatedTopicSlugs": ["monetary-policy"],
+  "relatedDatasetSlugs": ["inflation-consumer-prices-annual", "exchange-rate-usd-official-annual"],
+  "observations": []
+}
