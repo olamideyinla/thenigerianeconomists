@@ -164,6 +164,21 @@ describe('articleSchema', () => {
     expect(JSON.stringify(built)).not.toContain('NewsArticle"')
   })
 
+  it('carries abstract, wordCount and a speakable spec when provided', () => {
+    const withAbstract = articleSchema({
+      slug: 's', headline: 'H', description: 'd', images: [],
+      author: { name: 'A', slug: 'a' },
+      abstract: 'A short editor-written summary.', wordCount: 1234,
+    })
+    expect(withAbstract.abstract).toBe('A short editor-written summary.')
+    expect(withAbstract.wordCount).toBe(1234)
+    expect(withAbstract.speakable['@type']).toBe('SpeakableSpecification')
+    // zero/absent wordCount is omitted (never a misleading 0)
+    const noWords = articleSchema({ slug: 's', headline: 'H', description: 'd', images: [], author: { name: 'A', slug: 'a' } })
+    expect('wordCount' in noWords).toBe(false)
+    expect('abstract' in noWords).toBe(false)
+  })
+
   it('carries headline, dates (ISO), author url, publisher and image', () => {
     expect(built.headline).toContain('Phantom Liquidity')
     expect(built.datePublished).toBe('2026-05-08T08:00:00.000Z')

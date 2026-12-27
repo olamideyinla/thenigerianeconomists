@@ -169,6 +169,9 @@ export interface ArticleSchemaInput {
   datePublished?: Date | null
   dateModified?: Date | null
   author: AuthorInput
+  /** Author/editor-written summary (never auto-generated). */
+  abstract?: string | null
+  wordCount?: number | null
 }
 
 export function articleSchema(a: ArticleSchemaInput) {
@@ -179,8 +182,15 @@ export function articleSchema(a: ArticleSchemaInput) {
     '@type': 'Article',
     headline: a.headline.slice(0, 110), // schema.org recommends ≤110 chars
     description: a.description,
-    ...(a.section ? { articleSection: a.section } : {}),
+    ...(a.abstract ? { abstract: a.abstract } : {}),
+    ...(a.section ? { articleSection: a.section, keywords: a.section } : {}),
+    ...(a.wordCount && a.wordCount > 0 ? { wordCount: a.wordCount } : {}),
     inLanguage: SITE_LANGUAGE,
+    // Point voice/answer engines at the headline + standfirst/summary.
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['.article-headline', '.article-deck', '.article-summary'],
+    },
     ...(a.images.length ? { image: a.images } : {}),
     author: {
       '@type': 'Person',

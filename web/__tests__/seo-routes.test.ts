@@ -28,6 +28,7 @@ import sitemap from '@/app/sitemap'
 import robots from '@/app/robots'
 import { GET as feedGET } from '@/app/feed.xml/route'
 import { GET as newsGET } from '@/app/news-sitemap.xml/route'
+import { GET as llmsGET } from '@/app/llms.txt/route'
 
 const ORIGIN = 'https://www.thenigerianeconomists.com'
 
@@ -132,6 +133,22 @@ describe('news-sitemap.xml', () => {
 })
 
 describe('robots.txt', () => {
+  it('explicitly welcomes AI/answer-engine crawlers (not blocked)', () => {
+    const r = robots()
+    const rules = Array.isArray(r.rules) ? r.rules : [r.rules]
+    const agents = rules.flatMap((x) => {
+      const ua = x?.userAgent
+      return Array.isArray(ua) ? ua : ua ? [ua] : []
+    })
+    for (const bot of ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) {
+      expect(agents).toContain(bot)
+    }
+    // The AI rule must still protect private paths but allow content.
+    const aiRule = rules.find((x) => Array.isArray(x?.userAgent) && (x!.userAgent as string[]).includes('GPTBot'))!
+    expect(aiRule.allow).toBe('/')
+    expect(aiRule.disallow).toContain('/admin/')
+  })
+
   it('disallows private areas and lists both sitemaps on the www host', () => {
     const r = robots()
     const rule = Array.isArray(r.rules) ? r.rules[0] : r.rules
@@ -140,5 +157,21 @@ describe('robots.txt', () => {
     expect(disallow).toContain('/api/')
     expect(r.host).toBe(ORIGIN)
     expect(r.sitemap).toEqual([`${ORIGIN}/sitemap.xml`, `${ORIGIN}/news-sitemap.xml`])
+  })
+})
+
+describe('llms.txt', () => {
+  it('is a factual AI guide: no endorsement/citation guarantee, lists real data', async () => {
+    db.topic.findMany.mockResolvedValue([])
+    const res = await llmsGET()
+    const txt = await res.text()
+    expect(res.headers.get('Content-Type')).toContain('text/plain')
+    expect(txt).toContain('# The Nigerian Economists')
+    // Guardrails: explicitly not an endorsement and not a citation guarantee.
+    expect(txt).toMatch(/not imply any endorsement/i)
+    expect(txt).toMatch(/not a\s+guarantee of citation/i)
+    // Attribution is a request, and real datasets are linked.
+    expect(txt).toMatch(/please attribute it to The Nigerian Economists/i)
+    expect(txt).toContain(`${ORIGIN}/data/`)
   })
 })
