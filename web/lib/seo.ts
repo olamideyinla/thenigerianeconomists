@@ -111,28 +111,50 @@ export interface AuthorInput {
   slug: string
   role?: string | null
   affiliation?: string | null
+  /** Show affiliation only when the contributor has granted permission. */
+  affiliationPublic?: boolean | null
   twitter?: string | null
   linkedin?: string | null
+  website?: string | null
+  orcid?: string | null
+  /** Verified, editor-entered qualifications (never fabricated). */
+  credentials?: string | null
+  bio?: string | null
+  imageUrl?: string | null
+  /** Areas of expertise (derived from published topics + interests). */
+  knowsAbout?: string[]
 }
 
-/** Verified social links only — never invented. */
+/** Verified / approved links only — never invented. */
 function authorSameAs(author: AuthorInput): string[] {
   const out: string[] = []
   if (author.twitter) out.push(`https://twitter.com/${author.twitter.replace(/^@/, '')}`)
   if (author.linkedin) out.push(author.linkedin)
+  if (author.website) out.push(author.website)
+  if (author.orcid) out.push(`https://orcid.org/${author.orcid.replace(/^https?:\/\/orcid\.org\//, '')}`)
   return out
 }
 
 export function personSchema(author: AuthorInput) {
   const sameAs = authorSameAs(author)
+  // Only assert an affiliation when permission has been granted — never
+  // implies institutional endorsement.
+  const showAffiliation = !!author.affiliation && author.affiliationPublic !== false
+  const knowsAbout = (author.knowsAbout ?? []).filter(Boolean)
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: author.name,
     url: absoluteUrl(`/authors/${author.slug}`),
     ...(author.role ? { jobTitle: author.role } : {}),
-    ...(author.affiliation
+    ...(author.bio ? { description: author.bio } : {}),
+    ...(author.imageUrl ? { image: author.imageUrl } : {}),
+    ...(showAffiliation
       ? { worksFor: { '@type': 'Organization', name: author.affiliation } }
+      : {}),
+    ...(knowsAbout.length ? { knowsAbout } : {}),
+    ...(author.credentials
+      ? { hasCredential: { '@type': 'EducationalOccupationalCredential', name: author.credentials } }
       : {}),
     ...(sameAs.length ? { sameAs } : {}),
   }

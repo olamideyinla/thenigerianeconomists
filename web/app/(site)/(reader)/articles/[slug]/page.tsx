@@ -343,6 +343,7 @@ export default async function ArticlePage({ params }: PageProps) {
               name={article.author.name}
               salutation={article.author.salutation}
               role={article.author.role}
+              authorSlug={article.author.slug}
               date={article.publishedAt ? formatDate(article.publishedAt) : undefined}
               readMins={article.readMinutes}
             />

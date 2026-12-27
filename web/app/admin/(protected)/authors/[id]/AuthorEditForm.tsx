@@ -31,11 +31,16 @@ interface Author {
   slug: string
   role: string
   affiliation: string | null
+  affiliationPublic: boolean
   bio: string | null
   email: string | null
   avatarUrl: string | null
   twitter: string | null
   linkedin: string | null
+  website: string | null
+  orcid: string | null
+  credentials: string | null
+  researchInterests: string | null
   isStaff: boolean
   disclosures: Disclosure[]
 }
@@ -47,11 +52,16 @@ export function AuthorEditForm({ author }: { author: Author }) {
     slug: author.slug,
     role: author.role,
     affiliation: author.affiliation ?? '',
+    affiliationPublic: author.affiliationPublic,
     bio: author.bio ?? '',
     email: author.email ?? '',
     avatarUrl: author.avatarUrl ?? '',
     twitter: author.twitter ?? '',
     linkedin: author.linkedin ?? '',
+    website: author.website ?? '',
+    orcid: author.orcid ?? '',
+    credentials: author.credentials ?? '',
+    researchInterests: author.researchInterests ?? '',
     isStaff: author.isStaff,
   })
   const [, startTransition] = useTransition()
@@ -128,6 +138,18 @@ export function AuthorEditForm({ author }: { author: Author }) {
             <input className="ref-field" value={fields.affiliation} onChange={(e) => set('affiliation', e.target.value)} />
           </div>
         </div>
+        <label className="flex items-center gap-2 text-sm cursor-pointer">
+          <input type="checkbox" checked={fields.affiliationPublic} onChange={(e) => set('affiliationPublic', e.target.checked)} />
+          Permission granted to display affiliation publicly
+        </label>
+        <div className="admin-form-field">
+          <label className="admin-form-label">Qualifications <span style={{ color: '#9ca3af', fontWeight: 400 }}>(verified — e.g. &quot;PhD Economics, LSE&quot;)</span></label>
+          <input className="ref-field" value={fields.credentials} onChange={(e) => set('credentials', e.target.value)} placeholder="Leave blank if unverified" />
+        </div>
+        <div className="admin-form-field">
+          <label className="admin-form-label">Research interests <span style={{ color: '#9ca3af', fontWeight: 400 }}>(comma-separated)</span></label>
+          <input className="ref-field" value={fields.researchInterests} onChange={(e) => set('researchInterests', e.target.value)} placeholder="Monetary policy, exchange rates, inflation" />
+        </div>
         <div className="admin-form-field">
           <label className="admin-form-label">Bio (markdown)</label>
           <textarea className="ref-field" rows={4} value={fields.bio} onChange={(e) => set('bio', e.target.value)} />
@@ -148,6 +170,16 @@ export function AuthorEditForm({ author }: { author: Author }) {
           <div className="admin-form-field">
             <label className="admin-form-label">LinkedIn URL</label>
             <input className="ref-field" value={fields.linkedin} onChange={(e) => set('linkedin', e.target.value)} />
+          </div>
+        </div>
+        <div className="admin-form-row">
+          <div className="admin-form-field">
+            <label className="admin-form-label">Website URL</label>
+            <input className="ref-field" value={fields.website} onChange={(e) => set('website', e.target.value)} placeholder="https://" />
+          </div>
+          <div className="admin-form-field">
+            <label className="admin-form-label">ORCID iD</label>
+            <input className="ref-field" value={fields.orcid} onChange={(e) => set('orcid', e.target.value)} placeholder="0000-0002-1825-0097" />
           </div>
         </div>
         <label className="flex items-center gap-2 text-sm cursor-pointer">

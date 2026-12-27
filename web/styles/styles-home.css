@@ -484,3 +484,119 @@
   .hub-aside { position: sticky; top: 24px; align-self: start; }
   .hub-rails { grid-template-columns: 1fr 1fr; gap: 40px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   CONTRIBUTOR PROFILES  (/authors/[slug])
+   ══════════════════════════════════════════════════════════════════ */
+.author-profile { padding-top: 20px; }
+.ap-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ap-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--veil);
+}
+.ap-avatar-fallback {
+  display: grid; place-items: center;
+  font-family: var(--font-meta); font-size: 22px; font-weight: 600;
+  color: var(--ink-soft);
+  border: 0.5px solid var(--rule);
+}
+.ap-identity { min-width: 0; }
+.ap-name {
+  font-family: var(--font-display);
+  font-size: 30px; font-weight: 500;
+  line-height: 1.1; letter-spacing: -0.018em;
+  color: var(--ink);
+  margin: 4px 0 6px;
+  text-wrap: balance;
+}
+.ap-role {
+  font-family: var(--font-meta);
+  font-size: 13px; line-height: 1.4;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.ap-cred {
+  font-family: var(--font-meta);
+  font-size: 12px; line-height: 1.4;
+  color: var(--accent);
+  margin: 4px 0 0;
+}
+.ap-bio {
+  font-family: var(--font-body);
+  font-size: 18px; line-height: 1.6;
+  color: var(--ink);
+  margin: 18px 0 0;
+  max-width: 660px;
+  text-wrap: pretty;
+}
+.ap-links {
+  list-style: none; margin: 16px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 8px 18px;
+}
+.ap-link {
+  font-family: var(--font-meta); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent); text-decoration: none;
+}
+.ap-link:hover { text-decoration: underline; }
+.ap-link-ext { color: var(--ink-faint); }
+
+.ap-section { padding-top: 22px; }
+.ap-section .home-section-title { margin-bottom: 12px; }
+.ap-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-chip {
+  display: inline-block;
+  font-family: var(--font-meta); font-size: 12.5px; font-weight: 500;
+  color: var(--ink);
+  background: var(--accent-veil);
+  border: 1px solid var(--accent-soft);
+  border-radius: 999px;
+  padding: 5px 12px;
+  text-decoration: none;
+}
+.ap-chip:hover { border-color: var(--accent); color: var(--accent); }
+.ap-interests {
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  color: var(--ink-soft); margin: 12px 0 0;
+}
+.ap-interests-label {
+  font-family: var(--font-meta); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+}
+
+.ap-coi-list { list-style: none; padding: 0; margin: 0; }
+.ap-coi-item {
+  padding: 10px 0; border-top: 0.5px solid var(--rule);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.45; color: var(--ink);
+}
+.ap-coi-item:first-child { border-top: 0; }
+.ap-coi-former { color: var(--ink-soft); }
+.ap-coi-when {
+  display: block; margin-bottom: 4px;
+  font-family: var(--font-meta); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
+
+.ap-count { color: var(--ink-faint); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ap-empty {
+  font-family: var(--font-body); font-style: italic; color: var(--ink-soft);
+  padding: 12px 0;
+}
+
+/* Byline name becomes a link to the contributor profile */
+a.byline-name { color: inherit; text-decoration: none; }
+a.byline-name:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+@media (min-width: 560px) {
+  .ap-avatar { width: 96px; height: 96px; }
+  .ap-avatar-fallback { font-size: 30px; }
+  .ap-name { font-size: 36px; }
+}
