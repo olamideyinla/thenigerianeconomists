@@ -8,6 +8,7 @@ import { indexArticle, removeFromIndex, mdxToSearchText } from '@/lib/search'
 import { getResend, sendEmail } from '@/lib/email'
 import { ArticlePublishedEmail } from '@/emails/ArticlePublishedEmail'
 import { htmlToMdx, sanitizeMdx } from '@/lib/html-to-mdx'
+import { runEditorialQa, type QaFinding } from '@/lib/editorial-qa'
 
 // ── Auth guard ────────────────────────────────────────────────────
 
@@ -74,14 +75,16 @@ export async function saveArticleDraft(
   }
 }
 
-export async function validateArticle(id: string): Promise<{ errors: string[] }> {
+export async function validateArticle(
+  id: string,
+): Promise<{ errors: string[]; warnings: QaFinding[] }> {
   await requireEditor()
 
   const article = await db.article.findUnique({
     where: { id },
     include: { references: { orderBy: { indexNumber: 'asc' } } },
   })
-  if (!article) return { errors: ['Article not found'] }
+  if (!article) return { errors: ['Article not found'], warnings: [] }
 
   const errors: string[] = []
   const refs = article.references
@@ -116,7 +119,23 @@ export async function validateArticle(id: string): Promise<{ errors: string[] }>
   if (!article.authorId) errors.push('Author is required.')
   if (!article.topicId) errors.push('Topic is required.')
 
-  return { errors }
+  // 6. Editorial QA (advisory). Objective `block` findings join the errors;
+  // `review`/`info` are returned as non-blocking warnings for the editor.
+  // This never rewrites content or invents citations.
+  const qa = runEditorialQa({
+    headline: article.headline,
+    deck: article.deck,
+    excerpt: article.excerpt,
+    contentMdx: mdx,
+    publishedAt: article.publishedAt,
+    references: refs,
+  })
+  for (const f of qa) {
+    if (f.severity === 'block') errors.push(f.message)
+  }
+  const warnings = qa.filter((f) => f.severity !== 'block')
+
+  return { errors, warnings }
 }
 
 export async function publishArticle(id: string): Promise<{ errors?: string[] }> {
