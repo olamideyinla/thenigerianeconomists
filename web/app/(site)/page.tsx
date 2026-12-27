@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import type { FigureKind } from '@prisma/client'
 import { format } from 'date-fns'
 import { db } from '@/lib/db'
 import { publicArticleListWhere, SITE_NAME } from '@/lib/seo'
+import { InlineSubscribe } from '@/components/reader/InlineSubscribe'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,6 +19,9 @@ export const metadata: Metadata = {
     },
   },
 }
+
+// ── Data figure kinds that count as original data/research ──────────────────────
+const DATA_FIGURE_KINDS: FigureKind[] = ['CHART_NATIVE', 'CHART_EMBED', 'TABLE', 'MAP']
 
 // ── Intro extraction ──────────────────────────────────────────────────────────
 
@@ -62,153 +67,217 @@ function getIntro(article: { excerpt: string | null; contentMdx: string }): stri
   return article.excerpt || extractIntro(article.contentMdx)
 }
 
+function fmtDate(d: Date | string | null | undefined): string {
+  if (!d) return ''
+  return format(new Date(d), 'dd MMM yyyy')
+}
+
+function fmtWeekOf(d: Date | string | null | undefined): string {
+  if (!d) return ''
+  return format(new Date(d), 'd MMM yyyy')
+}
+
+function stanceClass(stance: string): 'rebuts' | 'extends' {
+  return stance === 'REBUTS' ? 'rebuts' : 'extends'
+}
+
+function stanceLabel(stance: string): string {
+  return stance === 'REBUTS' ? 'Rebuts' : 'Extends'
+}
+
 export default async function HomePage() {
-  // ── Data queries ──────────────────────────────────────────────────
+  const now = new Date()
+  const gate = publicArticleListWhere(now)
 
-  const latestSynthesis = await db.synthesis.findFirst({
-    where: { publishedAt: { not: null } },
-    orderBy: { publishedAt: 'desc' },
-    include: {
-      editor: true,
-      articles: true,
-    },
-  })
-
-  const articles = await db.article.findMany({
-    where: publicArticleListWhere(),
-    orderBy: { publishedAt: 'desc' },
-    take: 10,
-    include: {
-      author: true,
-      topic: true,
-      rebuttedBy: {
-        include: {
-          rebuttalArticle: {
-            include: { author: true },
+  // ── Data queries (parallel) ─────────────────────────────────────────
+  const [
+    latestSynthesis,
+    feed,
+    debateArticles,
+    topics,
+    economists,
+    dataArticles,
+    mostRead,
+  ] = await Promise.all([
+    db.synthesis.findFirst({
+      where: { publishedAt: { not: null, lte: now } },
+      orderBy: { publishedAt: 'desc' },
+      include: { editor: true, articles: true },
+    }),
+    // Lead + latest (needs intro text, so pull contentMdx/excerpt)
+    db.article.findMany({
+      where: gate,
+      orderBy: { publishedAt: 'desc' },
+      take: 7,
+      select: {
+        id: true, slug: true, kicker: true, headline: true, deck: true,
+        excerpt: true, contentMdx: true, publishedAt: true, readMinutes: true,
+        author: { select: { name: true, slug: true } },
+        topic: { select: { name: true, slug: true } },
+        _count: { select: { endorsements: true } },
+        rebuttedBy: { select: { id: true } },
+      },
+    }),
+    // Policy debates: articles that have drawn responses
+    db.article.findMany({
+      where: { ...gate, rebuttedBy: { some: {} } },
+      orderBy: { publishedAt: 'desc' },
+      take: 3,
+      select: {
+        id: true, slug: true, headline: true,
+        author: { select: { name: true } },
+        rebuttedBy: {
+          select: {
+            rebuttalArticleId: true, stance: true,
+            rebuttalArticle: {
+              select: { headline: true, author: { select: { name: true } } },
+            },
           },
         },
       },
-      _count: {
-        select: { endorsements: true },
+    }),
+    // Topics with at least one published piece
+    db.topic.findMany({
+      orderBy: { displayOrder: 'asc' },
+      select: {
+        slug: true, name: true, description: true,
+        _count: { select: { articles: { where: { status: 'PUBLISHED' } } } },
       },
-    },
-  })
+    }),
+    // Featured economists: verified contributors with published analysis
+    db.author.findMany({
+      where: { articles: { some: gate } },
+      orderBy: { articles: { _count: 'desc' } },
+      take: 6,
+      select: {
+        slug: true, name: true, salutation: true, initials: true,
+        role: true, affiliation: true, avatarUrl: true, isStaff: true,
+        _count: { select: { articles: { where: { status: 'PUBLISHED' } } } },
+      },
+    }),
+    // Data & research: analysis backed by original charts / tables / maps
+    db.article.findMany({
+      where: { ...gate, figures: { some: { kind: { in: DATA_FIGURE_KINDS } } } },
+      orderBy: { publishedAt: 'desc' },
+      take: 4,
+      select: {
+        id: true, slug: true, headline: true,
+        topic: { select: { name: true, slug: true } },
+        author: { select: { name: true } },
+        figures: { where: { kind: { in: DATA_FIGURE_KINDS } }, select: { kind: true } },
+      },
+    }),
+    // Most read: real view-count analytics only (never fabricated)
+    db.article.findMany({
+      where: { ...gate, viewCount: { gt: 0 } },
+      orderBy: { viewCount: 'desc' },
+      take: 5,
+      select: {
+        id: true, slug: true, headline: true, viewCount: true,
+        topic: { select: { name: true, slug: true } },
+        author: { select: { name: true } },
+      },
+    }),
+  ])
 
-  // Articles that have been rebutted, up to 2 for "Active debates"
-  const debateArticles = articles.filter((a) => a.rebuttedBy.length > 0).slice(0, 2)
+  const lead = feed[0]
+  const latest = feed.slice(1, 7)
+  const leadIntro = lead ? getIntro(lead) : null
 
-  const lead = articles[0]
-  const feature = articles[1]
-  const pairLeft = articles[2]
-  const pairRight = articles[3]
-  const listArticles = articles.slice(4)
-
-  const leadIntro      = lead      ? getIntro(lead)      : null
-  const featureIntro   = feature   ? getIntro(feature)   : null
-  const pairLeftIntro  = pairLeft  ? getIntro(pairLeft)  : null
-  const pairRightIntro = pairRight ? getIntro(pairRight) : null
-
-  // ── Helpers ───────────────────────────────────────────────────────
-
-  function fmtDate(d: Date | string | null | undefined): string {
-    if (!d) return ''
-    return format(new Date(d), 'dd MMM yyyy')
-  }
-
-  function fmtWeekOf(d: Date | string | null | undefined): string {
-    if (!d) return ''
-    return format(new Date(d), 'd MMM yyyy')
-  }
-
-  function stanceClass(stance: string): 'rebuts' | 'extends' {
-    return stance === 'REBUTS' ? 'rebuts' : 'extends'
-  }
-
-  function stanceLabel(stance: string): string {
-    return stance === 'REBUTS' ? 'Rebuts' : 'Extends'
-  }
-
-  // ── Render ────────────────────────────────────────────────────────
+  const visibleTopics = topics.filter((t) => t._count.articles > 0)
+  // Only surface "Most read" when there is enough genuine analytics to rank.
+  const showMostRead = mostRead.length >= 3
 
   return (
     <div className="page page-home">
 
-      {/* Issue strip */}
+      {/* Issue strip — brand identity */}
       <div className="issue-strip">
         <span className="kicker">
           {latestSynthesis
             ? `Issue ${latestSynthesis.issueNumber} · Week of ${fmtWeekOf(latestSynthesis.weekOf)}`
-            : 'The Nigerian Economists'}
+            : SITE_NAME}
         </span>
         <Link href="/synthesis" className="issue-link">The Synthesis &#8594;</Link>
       </div>
 
-      {/* Lead article */}
+      {/* ── 1 · Lead Analysis ──────────────────────────────────────── */}
       {lead && (
-        <Link href={`/articles/${lead.slug}`} className="lead-card-link">
-          <article className="lead-card">
-            <span className="kicker kicker-accent">{lead.topic.name}</span>
-            <div className="lead-grid">
-              <h1 className="lead-headline">{lead.headline}</h1>
-              <div className="lead-aside">
-                <p className="lead-deck">{lead.deck}</p>
-                <div className="lead-meta">
-                  <span className="lead-author">{lead.author.name}</span>
-                  <span aria-hidden="true">&#xB7;</span>
-                  <span>{fmtDate(lead.publishedAt)}</span>
-                  <span aria-hidden="true">&#xB7;</span>
-                  <span>{lead.readMinutes} min</span>
-                  <span aria-hidden="true">&#xB7;</span>
-                  <span className="lead-likes" title="Endorsements">
-                    &#9825; {lead._count.endorsements.toLocaleString('en-NG')}
-                  </span>
+        <section aria-labelledby="lead-h">
+          <Link href={`/articles/${lead.slug}`} className="lead-card-link">
+            <article className="lead-card">
+              <span className="kicker kicker-accent">{lead.topic.name} · Lead analysis</span>
+              <div className="lead-grid">
+                <h1 id="lead-h" className="lead-headline">{lead.headline}</h1>
+                <div className="lead-aside">
+                  <p className="lead-deck">{lead.deck}</p>
+                  <div className="lead-meta">
+                    <span className="lead-author">{lead.author.name}</span>
+                    <span aria-hidden="true">&#xB7;</span>
+                    <span>{fmtDate(lead.publishedAt)}</span>
+                    <span aria-hidden="true">&#xB7;</span>
+                    <span>{lead.readMinutes} min</span>
+                    {lead._count.endorsements > 0 && (
+                      <>
+                        <span aria-hidden="true">&#xB7;</span>
+                        <span className="lead-likes" title="Endorsements">
+                          &#9825; {lead._count.endorsements.toLocaleString('en-NG')}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  {leadIntro && <p className="lead-intro">{leadIntro}</p>}
+                  {lead.rebuttedBy.length > 0 && (
+                    <span className="rb-inline">
+                      <span className="rb-glyph" aria-hidden="true">&#8644;</span>
+                      Rebutted by {lead.rebuttedBy.length}
+                    </span>
+                  )}
                 </div>
-                {leadIntro && <p className="lead-intro">{leadIntro}</p>}
-                {lead.rebuttedBy.length > 0 && (
-                  <span className="rb-inline">
-                    <span className="rb-glyph" aria-hidden="true">&#8644;</span>
-                    Rebutted by {lead.rebuttedBy.length}
-                  </span>
-                )}
               </div>
-            </div>
-          </article>
-        </Link>
+            </article>
+          </Link>
+        </section>
       )}
 
-      <hr className="rule rule-thick" />
-
-      {/* Synthesis strip */}
-      {latestSynthesis ? (
-        <Link href={`/synthesis/${latestSynthesis.slug}`} className="synth-strip">
-          <div className="synth-strip-num">&#8470;&nbsp;{latestSynthesis.issueNumber}</div>
-          <div className="synth-strip-body">
-            <span className="kicker">The Synthesis · This week</span>
-            <h3>{latestSynthesis.title}</h3>
-            <span className="synth-strip-meta">
-              {latestSynthesis.articles.length} piece{latestSynthesis.articles.length !== 1 ? 's' : ''}&nbsp;·&nbsp;edited by {latestSynthesis.editor.name}
-            </span>
-          </div>
-          <span className="synth-strip-arrow" aria-hidden="true">&#8594;</span>
-        </Link>
-      ) : (
-        <Link href="/synthesis" className="synth-strip">
-          <div className="synth-strip-body">
-            <span className="kicker">The Synthesis</span>
-            <h3>Weekly editorial briefings on Nigerian economics</h3>
-          </div>
-          <span className="synth-strip-arrow" aria-hidden="true">&#8594;</span>
-        </Link>
+      {/* ── 2 · Latest Analysis ────────────────────────────────────── */}
+      {latest.length > 0 && (
+        <>
+          <hr className="rule rule-thick" />
+          <section className="home-list" aria-labelledby="latest-h">
+            <header className="home-section-head">
+              <h2 id="latest-h" className="home-section-title">Latest analysis</h2>
+            </header>
+            <ul>
+              {latest.map((a) => (
+                <li key={a.id}>
+                  <Link href={`/articles/${a.slug}`}>
+                    <div className="hl-kicker">{a.topic.name}</div>
+                    <h3 className="hl-head">
+                      {a.headline}
+                      {a.rebuttedBy.length > 0 && (
+                        <span className="rb-pill">&nbsp;&#8644; Rebutted</span>
+                      )}
+                    </h3>
+                    {a.deck && <div className="hl-deck">{a.deck}</div>}
+                    <div className="hl-meta">
+                      {a.author.name}&nbsp;·&nbsp;{fmtDate(a.publishedAt)}&nbsp;·&nbsp;{a.readMinutes} min
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
       )}
 
-      <hr className="rule rule-thick" />
-
-      {/* Active debates */}
+      {/* ── 3 · Economic Policy Debates ────────────────────────────── */}
       {debateArticles.length > 0 && (
         <>
-          <section className="home-debates">
+          <hr className="rule rule-thick" />
+          <section className="home-debates" aria-labelledby="debates-h">
             <header className="home-section-head">
-              <span className="kicker kicker-accent">Active debates</span>
+              <h2 id="debates-h" className="home-section-title accent">Economic policy debates</h2>
               <Link href="/rebuttals" className="home-section-more">Rebuttal index &#8594;</Link>
             </header>
             <ul className="debates-list">
@@ -217,12 +286,12 @@ export default async function HomePage() {
                   <div className="debate-glyph" aria-hidden="true">&#8644;</div>
                   <div className="debate-body">
                     <Link href={`/articles/${a.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                      <div className="debate-title">{a.headline}</div>
+                      <h3 className="debate-title">{a.headline}</h3>
                     </Link>
                     <div className="debate-meta">
                       {a.author.name}&nbsp;·&nbsp;
                       <span className="debate-rebutters">
-                        Rebutted by {a.rebuttedBy.length}
+                        {a.rebuttedBy.length} {a.rebuttedBy.length === 1 ? 'response' : 'responses'}
                       </span>
                     </div>
                     <ul className="debate-responses">
@@ -241,108 +310,169 @@ export default async function HomePage() {
               ))}
             </ul>
           </section>
+        </>
+      )}
+
+      {/* ── 4 · Explore Topics ─────────────────────────────────────── */}
+      {visibleTopics.length > 0 && (
+        <>
           <hr className="rule rule-thick" />
+          <section aria-labelledby="topics-h">
+            <header className="home-section-head">
+              <h2 id="topics-h" className="home-section-title">Explore topics</h2>
+            </header>
+            <nav className="topic-grid" aria-label="Browse analysis by topic">
+              {visibleTopics.map((t) => (
+                <Link key={t.slug} href={`/topics/${t.slug}`} className="topic-chip">
+                  <span className="tc-name">{t.name}</span>
+                  {t.description && <span className="tc-desc">{t.description}</span>}
+                  <span className="tc-count">
+                    {t._count.articles} {t._count.articles === 1 ? 'piece' : 'pieces'}
+                  </span>
+                </Link>
+              ))}
+            </nav>
+          </section>
         </>
       )}
 
-      {/* Feature */}
-      {feature && (
-        <>
-          <Link href={`/articles/${feature.slug}`} className="feature-card-link">
-            <article className="feature-card">
-              <span className="kicker">{feature.topic.name}</span>
-              <div className="feature-grid">
-                <h2 className="feature-headline">{feature.headline}</h2>
-                <div className="feature-aside">
-                  <p className="feature-deck">{feature.deck}</p>
-                  <div className="feature-meta">
-                    {feature.author.name}&nbsp;·&nbsp;{fmtDate(feature.publishedAt)}&nbsp;·&nbsp;{feature.readMinutes} min
-                    {feature.rebuttedBy.length > 0 && (
-                      <span className="rb-pill">&nbsp;&#8644; Rebutted</span>
-                    )}
-                  </div>
-                  {featureIntro && <p className="feature-intro">{featureIntro}</p>}
-                </div>
-              </div>
-            </article>
-          </Link>
-          <hr className="rule rule-thin" />
-        </>
-      )}
-
-      {/* Tertiary pair */}
-      {(pairLeft || pairRight) && (
-        <>
-          <div className="pair">
-            {pairLeft && (
-              <Link href={`/articles/${pairLeft.slug}`} className="pair-card-link">
-                <article className="pair-card">
-                  <span className="kicker">{pairLeft.topic.name}</span>
-                  <h3 className="pair-headline">{pairLeft.headline}</h3>
-                  {pairLeft.deck && <p className="pair-deck">{pairLeft.deck}</p>}
-                  <div className="pair-meta">{pairLeft.author.name}&nbsp;·&nbsp;{pairLeft.readMinutes} min</div>
-                  {pairLeftIntro && <p className="pair-intro">{pairLeftIntro}</p>}
-                </article>
-              </Link>
-            )}
-            {pairRight && (
-              <Link href={`/articles/${pairRight.slug}`} className="pair-card-link">
-                <article className="pair-card">
-                  <span className="kicker">{pairRight.topic.name}</span>
-                  <h3 className="pair-headline">{pairRight.headline}</h3>
-                  {pairRight.deck && <p className="pair-deck">{pairRight.deck}</p>}
-                  <div className="pair-meta">{pairRight.author.name}&nbsp;·&nbsp;{pairRight.readMinutes} min</div>
-                  {pairRightIntro && <p className="pair-intro">{pairRightIntro}</p>}
-                </article>
+      {/* ── 5 · The Synthesis (newsletter) ─────────────────────────── */}
+      <hr className="rule rule-thick" />
+      <section className="home-synth" aria-labelledby="synth-h">
+        <div className="home-synth-inner">
+          <div className="hs-lead">
+            <span className="kicker kicker-accent">The Synthesis</span>
+            <h2 id="synth-h" className="hs-title">One rigorous briefing, every week.</h2>
+            <p className="hs-blurb">
+              The arguments, the data, and the best of our recent writing on the economics
+              shaping Nigeria &#8212; distilled into a single email.
+            </p>
+            {latestSynthesis && (
+              <Link href={`/synthesis/${latestSynthesis.slug}`} className="hs-issue">
+                Read Issue {latestSynthesis.issueNumber}
+                {latestSynthesis.weekOf ? ` · Week of ${fmtWeekOf(latestSynthesis.weekOf)}` : ''} &#8594;
               </Link>
             )}
           </div>
-          <hr className="rule rule-thick" />
-        </>
-      )}
+          <div className="hs-form">
+            <InlineSubscribe
+              source="HOMEPAGE"
+              heading="Subscribe to The Synthesis"
+              blurb="Free. One email a week. Unsubscribe in a click."
+            />
+          </div>
+        </div>
+      </section>
 
-      {/* Earlier this week */}
-      {listArticles.length > 0 && (
+      {/* ── 6 · Featured Economists ────────────────────────────────── */}
+      {economists.length > 0 && (
         <>
-          <section className="home-list">
+          <hr className="rule rule-thick" />
+          <section aria-labelledby="econ-h">
             <header className="home-section-head">
-              <span className="kicker">Earlier this week</span>
+              <h2 id="econ-h" className="home-section-title">Featured economists</h2>
             </header>
-            <ul>
-              {listArticles.map((a) => (
-                <li key={a.id}>
-                  <Link href={`/articles/${a.slug}`}>
-                    <div className="hl-kicker">{a.topic.name}</div>
-                    <div className="hl-head">
-                      {a.headline}
-                      {a.rebuttedBy.length > 0 && (
-                        <span className="rb-pill">&nbsp;&#8644; Rebutted</span>
-                      )}
-                    </div>
-                    {a.deck && <div className="hl-deck">{a.deck}</div>}
-                    <div className="hl-meta">
-                      {a.author.name}&nbsp;·&nbsp;{fmtDate(a.publishedAt)}&nbsp;·&nbsp;{a.readMinutes} min
-                    </div>
-                    {(() => { const intro = getIntro(a); return intro ? <div className="hl-intro">{intro}</div> : null })()}
+            <ul className="econ-grid">
+              {economists.map((e) => (
+                <li key={e.slug}>
+                  <Link href={`/authors/${e.slug}`} className="econ-card">
+                    {e.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={e.avatarUrl} alt="" className="econ-avatar" width={48} height={48} />
+                    ) : (
+                      <span className="econ-avatar econ-avatar-fallback" aria-hidden="true">
+                        {e.initials}
+                      </span>
+                    )}
+                    <span className="econ-body">
+                      <span className="econ-name">
+                        {e.salutation ? `${e.salutation} ${e.name}` : e.name}
+                        {e.isStaff && <span className="econ-badge" title="Verified staff contributor">Staff</span>}
+                      </span>
+                      <span className="econ-role">{e.role}{e.affiliation ? `, ${e.affiliation}` : ''}</span>
+                      <span className="econ-count">
+                        {e._count.articles} {e._count.articles === 1 ? 'piece' : 'pieces'}
+                      </span>
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           </section>
-          <hr className="rule rule-thick" />
         </>
       )}
 
-      {/* Newsletter CTA */}
-      <div className="news-cta">
-        <span className="kicker">Newsletter</span>
-        <h3>The Synthesis, every week</h3>
+      {/* ── 7 · Data & Research ────────────────────────────────────── */}
+      {dataArticles.length > 0 && (
+        <>
+          <hr className="rule rule-thick" />
+          <section aria-labelledby="data-h">
+            <header className="home-section-head">
+              <h2 id="data-h" className="home-section-title">Data &amp; research</h2>
+            </header>
+            <p className="home-section-lede">
+              Analysis built on original charts, tables and sourced datasets &#8212; every figure
+              carries its provenance.
+            </p>
+            <ul className="data-grid">
+              {dataArticles.map((a) => (
+                <li key={a.id}>
+                  <Link href={`/articles/${a.slug}`} className="data-card">
+                    <span className="data-kicker">
+                      <span className="data-glyph" aria-hidden="true">&#9638;</span>
+                      {a.topic.name}
+                    </span>
+                    <h3 className="data-head">{a.headline}</h3>
+                    <span className="data-meta">
+                      {a.figures.length} {a.figures.length === 1 ? 'exhibit' : 'exhibits'}&nbsp;·&nbsp;{a.author.name}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {/* ── 8 · Most Read (real analytics only) ────────────────────── */}
+      {showMostRead && (
+        <>
+          <hr className="rule rule-thick" />
+          <section aria-labelledby="mostread-h">
+            <header className="home-section-head">
+              <h2 id="mostread-h" className="home-section-title">Most read</h2>
+            </header>
+            <ol className="mostread-list">
+              {mostRead.map((a, i) => (
+                <li key={a.id} className="mr-row">
+                  <span className="mr-rank" aria-hidden="true">{i + 1}</span>
+                  <Link href={`/articles/${a.slug}`} className="mr-link">
+                    <h3 className="mr-head">{a.headline}</h3>
+                    <span className="mr-meta">
+                      {a.topic.name}&nbsp;·&nbsp;{a.author.name}&nbsp;·&nbsp;
+                      <span className="mr-reads">
+                        {a.viewCount.toLocaleString('en-NG')} {a.viewCount === 1 ? 'read' : 'reads'}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </>
+      )}
+
+      {/* ── 9 · Contribute ─────────────────────────────────────────── */}
+      <hr className="rule rule-thick" />
+      <section className="home-contribute" aria-labelledby="contribute-h">
+        <span className="kicker">Write for us</span>
+        <h2 id="contribute-h">Have an argument worth making?</h2>
         <p>
-          One rigorous briefing on the economics shaping Nigeria &#8212; arguments, data,
-          and the best of our recent writing.
+          We publish original, rigorous economic analysis from economists, policy researchers
+          and practitioners working on Nigeria and Africa. Pitches are read by our editors.
         </p>
-        <Link href="/newsletter" className="news-cta-arrow">Subscribe &#8594;</Link>
-      </div>
+        <Link href="/contribute" className="home-contribute-cta">Submit your analysis &#8594;</Link>
+      </section>
 
     </div>
   )

@@ -17,6 +17,7 @@ import '@/styles/styles-pages.css'
 import '@/styles/styles-reader.css'
 import '@/styles/styles-desktop.css'
 import '@/styles/styles-media.css'
+import '@/styles/styles-home.css'
 import '@/styles/globals.css'
 
 /* ── Fonts (self-hosted via next/font) ──────────────────────────── */
