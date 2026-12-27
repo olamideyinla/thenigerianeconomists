@@ -357,3 +357,130 @@
   .home-contribute h2 { font-size: 32px; }
   .home-contribute p { font-size: 18px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   TOPIC HUBS  (/topics/[slug])
+   ══════════════════════════════════════════════════════════════════ */
+.topic-intro {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 10px 0 10px;
+  max-width: 680px;
+  text-wrap: pretty;
+}
+.topic-count {
+  font-family: var(--font-meta);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 14px;
+}
+
+/* Two-column hub: main column + aside rails */
+.hub-grid { display: grid; grid-template-columns: 1fr; gap: 28px; }
+.hub-main { min-width: 0; }
+
+/* Foundational "Start here" */
+.hub-foundational { margin-bottom: 20px; }
+.hub-foundational .home-section-title { margin-bottom: 10px; }
+.hf-card {
+  display: block;
+  background: var(--accent-veil);
+  border: 1px solid var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 18px 20px;
+  text-decoration: none;
+  color: inherit;
+}
+.hf-kicker {
+  font-family: var(--font-meta);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent);
+}
+.hf-head {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 500;
+  line-height: 1.12; letter-spacing: -0.016em;
+  color: var(--ink);
+  margin: 6px 0 8px;
+  text-wrap: balance;
+}
+.hf-card:hover .hf-head { color: var(--accent); }
+.hf-deck {
+  font-family: var(--font-body); font-style: italic;
+  font-size: 16px; line-height: 1.45; color: var(--ink-soft);
+  margin: 0 0 10px; max-width: 640px;
+}
+
+/* Aside rails */
+.hub-aside { display: flex; flex-direction: column; gap: 24px; }
+.hub-rails { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 20px; }
+.hub-rail .home-section-title { margin-bottom: 10px; }
+.related-list, .data-list { list-style: none; margin: 0; padding: 0; }
+.related-list li, .data-list li { border-top: 0.5px solid var(--rule); }
+.related-list li:first-child, .data-list li:first-child { border-top: 0; }
+.related-link, .data-link {
+  display: block;
+  padding: 11px 0;
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 500; letter-spacing: -0.01em;
+  color: var(--ink); text-decoration: none;
+}
+.data-link {
+  font-family: var(--font-meta);
+  font-size: 14px; font-weight: 500; letter-spacing: 0;
+}
+.related-link:hover, .data-link:hover { color: var(--accent); }
+.data-ext { color: var(--ink-faint); }
+.data-note {
+  font-family: var(--font-meta); font-size: 11px; line-height: 1.4;
+  color: var(--ink-faint); margin: 10px 0 0;
+}
+
+/* Crawlable pagination */
+.hub-pagination {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 28px; padding-top: 18px;
+  border-top: 0.5px solid var(--rule);
+  font-family: var(--font-meta); font-size: 13px;
+}
+.pg-link { color: var(--accent); text-decoration: none; font-weight: 600; }
+.pg-link:hover { text-decoration: underline; }
+.pg-nums { display: flex; gap: 4px; flex-wrap: wrap; }
+.pg-num {
+  min-width: 30px; text-align: center;
+  padding: 5px 8px; border: 0.5px solid var(--rule); border-radius: 4px;
+  color: var(--ink-soft); text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.pg-num:hover { border-color: var(--accent); color: var(--accent); }
+.pg-current { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.pg-current:hover { color: var(--bg); }
+
+/* Empty / developing hub */
+.hub-stub { padding-top: 4px; }
+.hub-stub-lede {
+  font-family: var(--font-body); font-style: italic;
+  font-size: 17px; line-height: 1.5; color: var(--ink-soft);
+  margin: 0 0 14px; max-width: 620px;
+}
+.hub-stub-cta {
+  display: inline-block;
+  font-family: var(--font-meta); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid var(--accent);
+  padding: 10px 18px; text-decoration: none; border-radius: 2px;
+}
+.hub-stub-cta:hover { background: var(--accent); color: var(--bg); }
+
+@media (min-width: 1024px) {
+  .hub-grid { grid-template-columns: minmax(0, 1fr) 280px; gap: 48px; }
+  .hub-aside { position: sticky; top: 24px; align-self: start; }
+  .hub-rails { grid-template-columns: 1fr 1fr; gap: 40px; }
+}
