@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
+import { siteUrl } from '@/lib/seo'
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://thenigerianeconomists.com'
+const BASE = siteUrl()
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -8,10 +9,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/api/', '/admin/preview/'],
+        disallow: ['/admin/', '/api/', '/account/'],
       },
     ],
-    sitemap: `${BASE}/sitemap.xml`,
+    sitemap: [`${BASE}/sitemap.xml`, `${BASE}/news-sitemap.xml`],
     host: BASE,
   }
 }

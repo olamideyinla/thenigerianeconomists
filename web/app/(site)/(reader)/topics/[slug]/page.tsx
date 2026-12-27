@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { db } from '@/lib/db'
 import { format } from 'date-fns'
+import { publicArticleListWhere, breadcrumbSchema, jsonLd, SITE_NAME } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,9 +15,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const topic = await db.topic.findUnique({ where: { slug }, select: { name: true, description: true } })
   if (!topic) return {}
+  const description = topic.description ?? `Economic analysis and commentary on ${topic.name} from ${SITE_NAME}.`
+  const canonical = `/topics/${slug}`
   return {
     title: topic.name,
-    description: topic.description ?? `All articles on ${topic.name}`,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: topic.name,
+      description,
+      url: canonical,
+      type: 'website',
+      siteName: SITE_NAME,
+    },
   }
 }
 
@@ -28,7 +39,7 @@ export default async function TopicPage({ params }: PageProps) {
       where: { slug },
       include: {
         articles: {
-          where: { status: 'PUBLISHED' },
+          where: publicArticleListWhere(),
           include: {
             author: { select: { name: true, slug: true } },
             rebuttedBy: { select: { id: true } },
@@ -42,8 +53,17 @@ export default async function TopicPage({ params }: PageProps) {
 
   if (!topic) notFound()
 
+  const breadcrumbLd = breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: topic.name, path: `/topics/${slug}` },
+  ])
+
   return (
     <div className="page page-topic">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
+      />
       <header className="topic-head">
         <span className="kicker kicker-accent">Section</span>
         <h1 className="topic-title">{topic.name}</h1>

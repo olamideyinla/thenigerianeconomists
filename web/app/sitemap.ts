@@ -1,14 +1,16 @@
 import type { MetadataRoute } from 'next'
 import { db } from '@/lib/db'
+import { siteUrl, publicArticleListWhere } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+const BASE = siteUrl()
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date()
   const [articles, authors, topics, syntheses] = await Promise.all([
     db.article.findMany({
-      where: { status: 'PUBLISHED' },
+      where: publicArticleListWhere(now),
       select: { slug: true, publishedAt: true, updatedAt: true },
       orderBy: { publishedAt: 'desc' },
     }),
@@ -19,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       select: { slug: true },
     }),
     db.synthesis.findMany({
-      where: { publishedAt: { not: null } },
+      where: { publishedAt: { not: null, lte: now } },
       select: { slug: true, publishedAt: true },
     }),
   ])

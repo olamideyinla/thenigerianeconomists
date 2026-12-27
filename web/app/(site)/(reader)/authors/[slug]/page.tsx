@@ -3,6 +3,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { db } from '@/lib/db'
 import { format } from 'date-fns'
+import {
+  publicArticleListWhere,
+  personSchema,
+  breadcrumbSchema,
+  jsonLd,
+  SITE_NAME,
+} from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,9 +21,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const author = await db.author.findUnique({ where: { slug }, select: { name: true, role: true, affiliation: true } })
   if (!author) return {}
+  const roleLine = [author.role, author.affiliation].filter(Boolean).join(', ')
+  const description = roleLine
+    ? `${author.name} — ${roleLine}. Analysis and commentary for ${SITE_NAME}.`
+    : `${author.name} — analysis and commentary for ${SITE_NAME}.`
+  const canonical = `/authors/${slug}`
   return {
     title: author.name,
-    description: `${author.role} at ${author.affiliation}`,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: author.name,
+      description,
+      url: canonical,
+      type: 'profile',
+      siteName: SITE_NAME,
+    },
   }
 }
 
@@ -30,7 +50,7 @@ export default async function AuthorPage({ params }: PageProps) {
         orderBy: { effectiveFrom: 'desc' },
       },
       articles: {
-        where: { status: 'PUBLISHED' },
+        where: publicArticleListWhere(),
         include: {
           topic: { select: { name: true, slug: true } },
           rebuttedBy: { select: { id: true } },
@@ -45,8 +65,33 @@ export default async function AuthorPage({ params }: PageProps) {
   const currentDisclosures = author.disclosures.filter(d => !d.effectiveTo)
   const formerDisclosures = author.disclosures.filter(d => d.effectiveTo)
 
+  const personLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    mainEntity: personSchema({
+      name: author.name,
+      slug,
+      role: author.role,
+      affiliation: author.affiliation,
+      twitter: author.twitter,
+      linkedin: author.linkedin,
+    }),
+  }
+  const breadcrumbLd = breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: author.name, path: `/authors/${slug}` },
+  ])
+
   return (
     <div className="page page-topic">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(personLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
+      />
       <header className="topic-head">
         <span className="kicker kicker-accent">Contributor</span>
         <h1 className="topic-title">

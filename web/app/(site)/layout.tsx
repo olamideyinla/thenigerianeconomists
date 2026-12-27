@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { db } from '@/lib/db'
 import { SiteHeader } from '@/components/reader/SiteHeader'
+import { organizationSchema, websiteSchema, jsonLd } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,6 +23,15 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <>
+      {/* Sitewide structured data: Organization + WebSite (with SearchAction) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema()) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema()) }}
+      />
       <SiteHeader topics={topics} />
       <main>{children}</main>
       <footer className="site-foot" aria-label="Site footer">

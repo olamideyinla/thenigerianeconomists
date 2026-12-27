@@ -3,6 +3,15 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
+import {
+  isArticlePubliclyVisible,
+  publicArticleListWhere,
+  articleSchema,
+  breadcrumbSchema,
+  jsonLd,
+  absoluteUrl,
+  SITE_NAME,
+} from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 import { compileMdx } from '@/lib/mdx'
@@ -41,7 +50,9 @@ export async function generateMetadata({
       headline: true,
       deck: true,
       excerpt: true,
+      status: true,
       publishedAt: true,
+      updatedAt: true,
       author: { select: { name: true } },
       topic: { select: { name: true } },
     },
@@ -50,18 +61,31 @@ export async function generateMetadata({
 
   // Prefer the hand-written excerpt; fall back to the deck
   const description = article.excerpt || article.deck
+  const canonical = `/articles/${slug}`
+
+  // Drafts, scheduled and future-dated pieces must never be indexed and
+  // must not emit a canonical signal, even if their URL is reachable.
+  if (!isArticlePubliclyVisible(article)) {
+    return {
+      title: article.headline,
+      description,
+      robots: { index: false, follow: false },
+    }
+  }
 
   return {
     title: article.headline,
     description,
+    alternates: { canonical },
     openGraph: {
       title: article.headline,
       description,
-      url: `/articles/${slug}`,
+      url: canonical,
       type: 'article',
-      siteName: 'The Nigerian Economists',
+      siteName: SITE_NAME,
       // og:image is automatically added by Next.js from opengraph-image.tsx
       ...(article.publishedAt && { publishedTime: article.publishedAt.toISOString() }),
+      ...(article.updatedAt && { modifiedTime: article.updatedAt.toISOString() }),
       authors: [article.author.name],
       section: article.topic.name,
     },
@@ -79,7 +103,7 @@ export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params
 
   const article = await db.article.findUnique({
-    where: { slug, status: 'PUBLISHED' },
+    where: { slug },
     include: {
       author: {
         include: {
@@ -109,7 +133,10 @@ export default async function ArticlePage({ params }: PageProps) {
     },
   })
 
-  if (!article) notFound()
+  // Block drafts, scheduled and future-dated (embargoed) pieces. A legacy
+  // PUBLISHED row with a null publishedAt stays reachable so we never break
+  // an existing URL.
+  if (!article || !isArticlePubliclyVisible(article)) notFound()
 
   // ── Session ───────────────────────────────────────────────────────
 
@@ -162,7 +189,7 @@ export default async function ArticlePage({ params }: PageProps) {
 
   const sameTopic = await db.article.findMany({
     where: {
-      status: 'PUBLISHED',
+      ...publicArticleListWhere(),
       topicId: article.topicId,
       slug: { not: article.slug },
     },
@@ -176,7 +203,7 @@ export default async function ArticlePage({ params }: PageProps) {
     const excludeSlugs = [article.slug, ...related.map((r) => r.slug)]
     const filler = await db.article.findMany({
       where: {
-        status: 'PUBLISHED',
+        ...publicArticleListWhere(),
         slug: { notIn: excludeSlugs },
       },
       orderBy: { publishedAt: 'desc' },
@@ -236,6 +263,45 @@ export default async function ArticlePage({ params }: PageProps) {
 
   const authorFirstName = article.author.name.split(' ')[0] ?? article.author.name
 
+  // ── Structured data (Article + BreadcrumbList) ───────────────────
+  // Featured image: a real content image where one exists, otherwise the
+  // dynamically generated social card. All resolved to absolute URLs.
+  const figureImages = article.figures
+    .filter((f) => f.kind === 'IMAGE' && f.mediaAsset?.publicUrl)
+    .map((f) => f.mediaAsset!.publicUrl)
+  const imageCandidates = [article.ogImageUrl, ...figureImages].filter(
+    (u): u is string => !!u,
+  )
+  const images = (
+    imageCandidates.length
+      ? imageCandidates
+      : [`/articles/${article.slug}/opengraph-image`]
+  ).map((u) => absoluteUrl(u))
+
+  const articleLd = articleSchema({
+    slug: article.slug,
+    headline: article.headline,
+    description: article.excerpt || article.deck,
+    section: article.topic.name,
+    images,
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt,
+    author: {
+      name: article.author.name,
+      slug: article.author.slug,
+      role: article.author.role,
+      affiliation: article.author.affiliation,
+      twitter: article.author.twitter,
+      linkedin: article.author.linkedin,
+    },
+  })
+
+  const breadcrumbLd = breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: article.topic.name, path: `/topics/${article.topic.slug}` },
+    { name: article.headline, path: `/articles/${article.slug}` },
+  ])
+
   // ── Render ───────────────────────────────────────────────────────
 
   return (
@@ -246,41 +312,17 @@ export default async function ArticlePage({ params }: PageProps) {
       <ArticleClientShell refs={refs} figures={figures}>
         {/* article-main is the primary column; CitationRail is the second column */}
         <article className="article-main">
-          {/* ── JSON-LD (Article + NewsArticle) ──────────────── */}
+          {/* ── JSON-LD (Article + BreadcrumbList) ─────────────── */}
+          {/* Typed as schema.org Article (not NewsArticle): the publication
+              is analysis/commentary and carries no per-article field that
+              would justify asserting reported news. See lib/seo.ts. */}
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                '@context': 'https://schema.org',
-                '@type': ['Article', 'NewsArticle'],
-                headline: article.headline,
-                description: article.deck,
-                articleSection: article.topic.name,
-                keywords: article.topic.name,
-                author: {
-                  '@type': 'Person',
-                  name: article.author.name,
-                  url: `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/authors/${article.author.slug}`,
-                },
-                publisher: {
-                  '@type': 'NewsMediaOrganization',
-                  name: 'The Nigerian Economists',
-                  url: process.env.NEXT_PUBLIC_SITE_URL ?? '',
-                  logo: {
-                    '@type': 'ImageObject',
-                    url: `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/icon.png`,
-                  },
-                },
-                datePublished: article.publishedAt?.toISOString(),
-                dateModified: article.updatedAt?.toISOString(),
-                url: `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/articles/${article.slug}`,
-                mainEntityOfPage: {
-                  '@type': 'WebPage',
-                  '@id': `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/articles/${article.slug}`,
-                },
-                isAccessibleForFree: true,
-              }),
-            }}
+            dangerouslySetInnerHTML={{ __html: jsonLd(articleLd) }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
           />
 
           {/* ── Article head ──────────────────────────────────── */}

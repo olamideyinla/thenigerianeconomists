@@ -1,8 +1,22 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { format } from 'date-fns'
 import { db } from '@/lib/db'
+import { publicArticleListWhere, SITE_NAME } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: {
+    absolute: `${SITE_NAME} — Rigorous economics on Nigeria and Africa`,
+  },
+  alternates: {
+    canonical: '/',
+    types: {
+      'application/rss+xml': [{ url: '/feed.xml', title: `${SITE_NAME} — RSS` }],
+    },
+  },
+}
 
 // ── Intro extraction ──────────────────────────────────────────────────────────
 
@@ -61,7 +75,7 @@ export default async function HomePage() {
   })
 
   const articles = await db.article.findMany({
-    where: { status: 'PUBLISHED' },
+    where: publicArticleListWhere(),
     orderBy: { publishedAt: 'desc' },
     take: 10,
     include: {
