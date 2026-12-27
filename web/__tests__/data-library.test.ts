@@ -87,6 +87,15 @@ describe('registry loads and validates', () => {
     expect(rev!.caveats.join(' ')).toMatch(/retained revenue/i)
   })
 
+  it('interest rates (CBN) is link-only and flags policy rate ≠ market/lending rate', () => {
+    const ir = getDataset('interest-rates-cbn')
+    expect(ir).toBeDefined()
+    expect(ir!.kind).toBe('reference')
+    expect(ir!.downloadable).toBe(false)
+    expect(ir!.valueType).toBe('rate')
+    expect(ir!.caveats.join(' ')).toMatch(/not the rate banks charge/i)
+  })
+
   it('GDP demonstrates nominal≠real: nominal falls but real rises 2022→2024', () => {
     const nominal = getDataset('gdp-current-usd-annual')!
     const real = getDataset('gdp-constant-usd-annual')!
