@@ -15,6 +15,7 @@ import {
   fixArticleMdx,
   deleteArticle,
 } from '@/app/admin/(protected)/articles/[id]/actions'
+import type { QaFinding } from '@/lib/editorial-qa'
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false })
 
@@ -69,6 +70,7 @@ export function ArticleEditor({ article, authors, topics }: ArticleEditorProps) 
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState('')
   const [validationErrors, setValidationErrors] = useState<string[]>([])
+  const [qaWarnings, setQaWarnings] = useState<QaFinding[]>([])
   const [showValidation, setShowValidation] = useState(false)
   const [, startTransition] = useTransition()
 
@@ -138,12 +140,15 @@ export function ArticleEditor({ article, authors, topics }: ArticleEditorProps) 
         } : {}),
       })
 
-      const { errors } = await validateArticle(article.id)
+      const { errors, warnings } = await validateArticle(article.id)
+      setQaWarnings(warnings)
       if (errors.length > 0) {
         setValidationErrors(errors)
         setShowValidation(true)
         return
       }
+      // Advisory warnings do NOT block publishing; show them if present.
+      if (warnings.length > 0) setShowValidation(true)
       await publishArticle(article.id)
       setSaveMsg('Published!')
     } finally {
@@ -152,8 +157,9 @@ export function ArticleEditor({ article, authors, topics }: ArticleEditorProps) 
   }
 
   async function handleValidate() {
-    const { errors } = await validateArticle(article.id)
+    const { errors, warnings } = await validateArticle(article.id)
     setValidationErrors(errors)
+    setQaWarnings(warnings)
     setShowValidation(true)
   }
 
@@ -247,17 +253,36 @@ export function ArticleEditor({ article, authors, topics }: ArticleEditorProps) 
 
         {/* Validation errors */}
         {showValidation && (
-          <div className="border-b border-red-200 bg-red-50 px-4 py-2">
+          <div className="border-b border-gray-200 bg-gray-50 px-4 py-2">
             <div className="flex justify-between items-start">
-              <div>
-                {validationErrors.length === 0 ? (
+              <div className="space-y-2">
+                {validationErrors.length === 0 && qaWarnings.length === 0 && (
                   <p className="text-sm text-green-700 font-medium">All checks passed.</p>
-                ) : (
-                  <ul className="space-y-1">
-                    {validationErrors.map((e, i) => (
-                      <li key={i} className="text-xs text-red-700">&#x2022; {e}</li>
-                    ))}
-                  </ul>
+                )}
+                {validationErrors.length > 0 && (
+                  <div>
+                    <p className="text-xs font-semibold text-red-700 uppercase tracking-wide">Must fix before publishing</p>
+                    <ul className="space-y-1 mt-1">
+                      {validationErrors.map((e, i) => (
+                        <li key={i} className="text-xs text-red-700">&#x2022; {e}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {qaWarnings.length > 0 && (
+                  <div>
+                    <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide">
+                      Flagged for editorial review &mdash; advisory, does not block
+                    </p>
+                    <ul className="space-y-1 mt-1">
+                      {qaWarnings.map((w, i) => (
+                        <li key={i} className="text-xs text-amber-800">
+                          &#x2022; <span className="font-mono text-[10px] text-amber-600">[{w.category}]</span> {w.message}
+                          {w.context && <span className="text-amber-600"> &mdash; &ldquo;{w.context}&rdquo;</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
               <button className="text-xs text-gray-400 ml-4" onClick={() => setShowValidation(false)}>
