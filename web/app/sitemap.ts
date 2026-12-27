@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { db } from '@/lib/db'
 import { siteUrl, publicArticleListWhere } from '@/lib/seo'
 import { FLAGSHIP_SLUG } from '@/lib/topic-hubs'
+import { listDatasets } from '@/lib/data-library'
 
 export const dynamic = 'force-dynamic'
 
@@ -108,11 +109,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }))
 
+  const dataPages: MetadataRoute.Sitemap = [
+    { url: `${BASE}/data`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.6 },
+    ...listDatasets().map((d) => ({
+      url: `${BASE}/data/${d.slug}`,
+      lastModified: new Date(d.source.retrievedAt),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  ]
+
   return [
     ...staticPages,
     ...articlePages,
     ...authorPages,
     ...topicPages,
     ...synthesisPages,
+    ...dataPages,
   ]
 }

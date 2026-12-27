@@ -61,6 +61,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <ul>
               <li><Link href="/topics/nigerias-economy">Nigeria&#8217;s Economy</Link></li>
               <li><Link href="/">Latest articles</Link></li>
+              <li><Link href="/data">Economic data</Link></li>
               <li><Link href="/synthesis">The Synthesis</Link></li>
               <li><Link href="/rebuttals">Rebuttal index</Link></li>
             </ul>
