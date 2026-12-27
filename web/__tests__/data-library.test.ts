@@ -96,6 +96,19 @@ describe('registry loads and validates', () => {
     expect(ir!.caveats.join(' ')).toMatch(/not the rate banks charge/i)
   })
 
+  it('trade ships as downloadable merchandise (goods-only) series, cross-linked', () => {
+    const exp = getDataset('trade-merchandise-exports-usd-annual')
+    const imp = getDataset('trade-merchandise-imports-usd-annual')
+    expect(exp?.kind).toBe('series')
+    expect(exp?.downloadable).toBe(true)
+    expect(exp?.valueType).toBe('nominal')
+    expect(exp!.observations.length).toBe(16)
+    // The goods-vs-services hazard must be flagged, not glossed.
+    expect(exp!.caveats.join(' ')).toMatch(/services are excluded/i)
+    expect(exp!.relatedDatasetSlugs).toContain('trade-merchandise-imports-usd-annual')
+    expect(imp!.relatedDatasetSlugs).toContain('trade-merchandise-exports-usd-annual')
+  })
+
   it('GDP demonstrates nominal≠real: nominal falls but real rises 2022→2024', () => {
     const nominal = getDataset('gdp-current-usd-annual')!
     const real = getDataset('gdp-constant-usd-annual')!
