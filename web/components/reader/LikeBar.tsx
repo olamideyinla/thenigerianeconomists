@@ -1,11 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-
-function plausible(event: string, props?: Record<string, string>) {
-  ;(window as unknown as { plausible?: (e: string, o?: { props?: Record<string, string> }) => void })
-    .plausible?.(event, props ? { props } : undefined)
-}
+import { track } from '@/lib/analytics'
 
 interface LikeBarProps {
   articleSlug: string
@@ -40,7 +36,7 @@ export function LikeBar({
         const data = await res.json() as { count: number; liked: boolean }
         setLiked(data.liked)
         setCount(data.count)
-        if (data.liked) plausible('Article Endorsed', { slug: articleSlug })
+        if (data.liked) track('Article Endorsed', { slug: articleSlug })
       }
     } finally {
       setLoading(false)
@@ -51,10 +47,15 @@ export function LikeBar({
     try {
       await navigator.clipboard.writeText(window.location.href)
       setCopied(true)
+      track('Article Shared', { slug: articleSlug, network: 'copy' })
       setTimeout(() => setCopied(false), 2000)
     } catch {
       // clipboard unavailable — fail silently
     }
+  }
+
+  function shareTo(network: string) {
+    track('Article Shared', { slug: articleSlug, network })
   }
 
   const encodedUrl = typeof window !== 'undefined' ? encodeURIComponent(window.location.href) : ''
@@ -101,6 +102,7 @@ export function LikeBar({
           target="_blank"
           rel="noopener noreferrer"
           className="like-share"
+          onClick={() => shareTo('whatsapp')}
           aria-label="Share on WhatsApp"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -115,6 +117,7 @@ export function LikeBar({
           target="_blank"
           rel="noopener noreferrer"
           className="like-share"
+          onClick={() => shareTo('facebook')}
           aria-label="Share on Facebook"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -129,6 +132,7 @@ export function LikeBar({
           target="_blank"
           rel="noopener noreferrer"
           className="like-share"
+          onClick={() => shareTo('x')}
           aria-label="Share on X"
           title="Share on X"
         >

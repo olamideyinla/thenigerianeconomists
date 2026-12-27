@@ -103,6 +103,16 @@ export const metadata: Metadata = {
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
   },
+  // Search-engine ownership verification (opt-in via env; emits a <meta> tag
+  // only when set). Google Search Console + Bing Webmaster Tools.
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
+      : {}),
+    ...(process.env.NEXT_PUBLIC_BING_VERIFICATION
+      ? { other: { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_VERIFICATION } }
+      : {}),
+  },
 }
 
 /* ── Root layout ────────────────────────────────────────────────── */
@@ -126,7 +136,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Script
             defer
             data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN}
-            src="https://plausible.io/js/script.tagged-events.js"
+            src="https://plausible.io/js/script.outbound-links.tagged-events.js"
             strategy="afterInteractive"
           />
         )}
