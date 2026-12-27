@@ -4,7 +4,7 @@
 
 **Prepared:** 27 December 2026
 **Author role:** data engineering · economics research · data visualisation
-**Status:** Specification + one verified pilot dataset implemented (Inflation). All other datasets are *planned* and must not ship until a verified source is ingested.
+**Status:** Specification + **all nine proposed datasets implemented** (11 dataset pages). Launched from the Inflation pilot and scaled; every value verified against the World Bank API or published as a documented link-only source. Any future dataset ships only after a verified source is ingested (§5).
 
 > **Governance first.** This library exists to make Nigerian economic data easier to *understand, explore and cite* — not to republish numbers we cannot stand behind. The non-negotiable rules in §6 (no fabrication, no silent interpolation, no mixing incompatible series, no nominal/real confusion, no estimates-as-official) are enforced in code (`lib/data-library.ts` + tests), not just documented.
 
@@ -34,21 +34,23 @@ Licensing determines **whether we may host a downloadable copy or must link-to-s
 
 ---
 
-## 2 · Proposed datasets & their primary sources
+## 2 · Datasets & their primary sources
 
-| Dataset | Primary (authoritative) source | Downloadable source for library | Key hazard to flag |
-|---|---|---|---|
-| **Inflation** ✅ *pilot* | NBS CPI (rebased **2024=100** in 2025) | World Bank `FP.CPI.TOTL.ZG` (CC BY) | Rebasing breaks comparability; rate ≠ index level |
-| GDP | NBS (rebased series) | World Bank `NY.GDP.MKTP.*` | Nominal vs real; rebasing; USD vs NGN |
-| Exchange Rates | CBN / FMDQ (official window) | CBN (link-only) | Official vs parallel; period-avg vs end-period |
-| Government Revenue | OAGF / FMF / FAAC | Link-only | Gross vs net; federation vs FG-retained |
-| Public Debt | DMO | Link-only (DMO) / World Bank DOD | External vs domestic; FX valuation effects |
-| Interest Rates | CBN (MPR, interbank) | CBN (link-only) | Policy rate ≠ market/lending rate |
-| Trade | NBS foreign-trade / Customs | World Bank / link-only | Goods vs services; re-exports; HS revisions |
-| Employment | NBS Labour Force Survey | World Bank ILO-modelled | **Methodology change 2023**; modelled vs surveyed |
-| Energy Costs | NMDPRA / NBS price watch / NNPC | Link-only | Regulated vs market; subsidy treatment |
+**All nine proposed datasets are now implemented** (11 dataset pages — GDP and Trade ship as two series each). ✅ = live; access shows whether the library hosts a downloadable copy or links to source.
 
-Only **Inflation** ships now. Each other row ships only after its source file is ingested and verified (§5).
+| Dataset | Status | Primary (authoritative) source | Library source / access | Key hazard flagged |
+|---|---|---|---|---|
+| **Inflation** | ✅ `rate` | NBS CPI (rebased **2024=100** in 2025) | World Bank `FP.CPI.TOTL.ZG` — **download** (CC BY) | Rebasing breaks comparability; rate ≠ index level |
+| **GDP** | ✅ `nominal` + `real` | NBS (rebased series) | World Bank `NY.GDP.MKTP.CD` / `.KD` — **download** | Nominal vs real (nominal falls on float while real rises); rebasing |
+| **Exchange Rates** | ✅ `nominal` | CBN / FMDQ (official window) | World Bank `PA.NUS.FCRF` — **download**; CBN/FMDQ link-only | Official vs parallel; 2023 float; period-average |
+| **Government Revenue** | ✅ `reference` | OAGF / FMF / FAAC | **Link-only** (OAGF/NBS) | Gross federation allocation ≠ FG-retained ≠ total revenue |
+| **Public Debt** | ✅ `reference` | DMO | **Link-only** (DMO) | External vs domestic; FX valuation; stock vs service |
+| **Interest Rates** | ✅ `reference` | CBN (MPR, interbank) | **Link-only** (CBN) | Policy rate ≠ market/lending; nominal vs real |
+| **Trade** | ✅ `nominal` ×2 | NBS foreign-trade / Customs | World Bank `TX/TM.VAL.MRCH.CD.WT` — **download**; NBS/Customs link-only | Merchandise (goods only) vs services; re-exports; HS revisions |
+| **Employment** | ✅ `rate` | NBS Labour Force Survey | World Bank `SL.UEM.TOTL.ZS` (ILO-modelled) — **download** | **Methodology change 2023**; modelled (all `ESTIMATE`) vs surveyed |
+| **Energy Costs** | ✅ `reference` | NMDPRA / NBS price watch / NNPC | **Link-only** (NBS) | Regulated vs market; subsidy treatment; product mix |
+
+> Note on availability: the World Bank **national-accounts** trade series (trade %GDP, exports/imports of goods & services) were **null** for Nigeria in the ingested vintage, so Trade uses the populated WTO/Comtrade **merchandise** series — a documented substitution, not an interpolation.
 
 ---
 
@@ -150,21 +152,26 @@ Plus SEO: schema.org **`Dataset`** JSON-LD (name, description, license, creator,
 
 ---
 
-## 7 · Pilot
+## 7 · Pilot → full library
 
-**Inflation — consumer prices (annual %)**, World Bank `FP.CPI.TOTL.ZG`, CC BY 4.0, downloadable. Chosen because it is verifiable (reproducible API), licence-clean for downloads, and rich enough to exercise every governance rule (rate ≠ index; World Bank-reported ≠ NBS-official; NBS 2024=100 rebasing documented as a comparability break).
+The library launched with **Inflation — consumer prices (annual %)** (World Bank `FP.CPI.TOTL.ZG`, CC BY 4.0) as the pilot: verifiable via the reproducible API, licence-clean for downloads, and rich enough to exercise every governance rule (rate ≠ index; World Bank-reported ≠ NBS-official; NBS 2024=100 rebasing as a comparability break). The same vertical slice — JSON record → zod validation → chart + table + downloads + attribution + related content — then scaled to all nine proposed datasets.
 
-See the live implementation: dataset JSON in `web/content/data/`, library in `web/lib/data-library.ts`, pages under `web/app/(site)/(reader)/data/`.
+Live implementation: dataset records in `web/content/data/*.json`, the validated registry in `web/lib/data-library.ts`, pages under `web/app/(site)/(reader)/data/`, download handler at `web/app/api/data/[slug]/route.ts`, tests in `web/__tests__/data-library.test.ts`.
 
-## 8 · Roadmap
+## 8 · Roadmap — delivered
 
-1. **Inflation** (pilot) ✅
-2. Exchange Rates (CBN, link-only) · Public Debt (DMO, link-only) — primary-source, link-only pattern.
-3. GDP · Trade · Employment (World Bank downloadable long series + NBS primary link).
-4. Government Revenue · Interest Rates · Energy Costs (link-only; permission-dependent hosting).
+All phases shipped (11 dataset pages; `/data` "in the pipeline" list is empty):
 
-Each step: spec row → verified ingestion → schema passes → editorial review → ship.
+1. ✅ **Inflation** (pilot) — downloadable `rate`.
+2. ✅ **Exchange Rates** (downloadable `nominal`) · **Public Debt** (link-only `reference`) — established both patterns.
+3. ✅ **GDP** (downloadable `nominal` + `real`, cross-linked) · **Trade** (downloadable `nominal` ×2, merchandise) · **Employment** (downloadable `rate`, all `ESTIMATE`).
+4. ✅ **Government Revenue** · **Interest Rates** · **Energy Costs** — link-only `reference` sources.
+
+All four value types (`rate`, `nominal`, `real`, `index`) and both access patterns (downloadable / link-only) are modelled. `index` is defined but not yet populated (a candidate: an NBS CPI *index level* once licence permits).
+
+### Future additions
+Each follows the same path: spec row → verified ingestion → `DatasetSchema.parse` passes → editorial review → ship. Candidates: higher-frequency series (monthly CPI, daily FX) if a licence permits re-hosting; sub-national breakdowns; obtaining written NBS/CBN/DMO permission to convert a `reference` into a downloadable `series`.
 
 ---
 
-*Sources consulted for licensing: World Bank Summary Terms of Use (CC BY 4.0); NBS Terms & Conditions (restrictive redistribution). Verified 27 December 2026.*
+*Sources consulted for licensing: World Bank Summary Terms of Use (CC BY 4.0); NBS Terms & Conditions (restrictive redistribution). Verified 27 December 2026. All World Bank values retrieved from the public API (source last updated 2026-12-16).*
