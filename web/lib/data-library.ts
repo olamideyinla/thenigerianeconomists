@@ -13,6 +13,7 @@ import exchangeRateUsdAnnual from '@/content/data/exchange-rate-usd-official-ann
 import publicDebtDmo from '@/content/data/public-debt-dmo.json'
 import gdpCurrentUsd from '@/content/data/gdp-current-usd-annual.json'
 import gdpConstantUsd from '@/content/data/gdp-constant-usd-annual.json'
+import governmentRevenueFaac from '@/content/data/government-revenue-faac.json'
 
 // ─── Schema ────────────────────────────────────────────────────────
 
@@ -116,6 +117,7 @@ const RAW_DATASETS: unknown[] = [
   publicDebtDmo,
   gdpCurrentUsd,
   gdpConstantUsd,
+  governmentRevenueFaac,
 ]
 
 const DATASETS: Dataset[] = RAW_DATASETS.map((raw) => {

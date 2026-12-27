@@ -1,0 +1,41 @@
+{
+  "slug": "government-revenue-faac",
+  "kind": "reference",
+  "title": "Nigeria government revenue — FAAC federation account",
+  "shortTitle": "Government revenue (FAAC)",
+  "category": "Government Revenue",
+  "description": "The Federation Account Allocation Committee (FAAC) shares federation revenue among the three tiers of government each month. The figures are provided statutorily by the Office of the Accountant-General of the Federation (OAGF) and republished by the NBS; their terms do not permit us to redistribute them, so this is a source guide — what is published, how to read it, and where to get it. We do not re-host or restate the numbers.",
+  "unit": "NGN",
+  "unitLabel": "Monthly gross allocation, naira",
+  "valueType": "nominal",
+  "frequency": "Monthly",
+  "downloadable": false,
+  "source": {
+    "name": "Office of the Accountant-General of the Federation (OAGF)",
+    "organization": "Office of the Accountant-General of the Federation, Nigeria",
+    "url": "https://oagf.gov.ng",
+    "retrievedAt": "2026-12-27",
+    "license": "No open licence published — link to source only; figures not redistributed.",
+    "attribution": "Office of the Accountant-General of the Federation (OAGF) / FAAC; monthly disbursement reports are also published by the National Bureau of Statistics."
+  },
+  "primarySourceNote": "FAAC allocations are the statutory federation-account disbursements determined by the OAGF and reported monthly by the NBS. They are GROSS allocations shared among the Federal Government, the 36 states and the 774 local governments — not Federal Government retained revenue, and not total government revenue.",
+  "methodology": "The Federation Account pools mainly statutory revenue (oil and non-oil), Value Added Tax, the Electronic Money Transfer Levy (EMTL) and exchange-gain allocations. FAAC shares the pool each month among the three tiers of government under the statutory allocation formula.",
+  "revisionPolicy": "Published monthly; a given month's figure may be augmented or revised. Monthly totals are volatile with oil prices, oil production and the exchange rate (via the exchange-gain component).",
+  "caveats": [
+    "We do not re-host OAGF/NBS figures — their terms do not permit redistribution. Use the official monthly report.",
+    "FAAC is a GROSS federation-account disbursement to all three tiers — NOT Federal Government retained revenue and NOT total government revenue.",
+    "Not all government revenue passes through FAAC (e.g. independent revenue, some levies), so it understates total revenue.",
+    "The components (statutory revenue, VAT, EMTL, exchange gain) and oil vs non-oil are different streams — do not conflate them.",
+    "The exchange-gain component ties monthly totals to the naira rate (see the Exchange Rates dataset): a rise can be revaluation, not more real revenue.",
+    "Press figures are secondary; cite the OAGF/NBS monthly report."
+  ],
+  "sourceSeries": [
+    "Monthly gross FAAC allocation to the three tiers (FG, 36 states, 774 LGs)",
+    "Revenue components: statutory revenue, VAT, EMTL, exchange-gain allocation",
+    "Federal Government / state / local-government shares",
+    "Oil vs non-oil revenue split"
+  ],
+  "relatedTopicSlugs": ["fiscal-policy"],
+  "relatedDatasetSlugs": ["public-debt-dmo", "exchange-rate-usd-official-annual"],
+  "observations": []
+}

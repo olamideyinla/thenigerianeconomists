@@ -77,6 +77,16 @@ describe('registry loads and validates', () => {
     expect(n2015).toBe(r2015)
   })
 
+  it('government revenue (FAAC) is link-only and flags gross ≠ FG-retained', () => {
+    const rev = getDataset('government-revenue-faac')
+    expect(rev).toBeDefined()
+    expect(rev!.kind).toBe('reference')
+    expect(rev!.downloadable).toBe(false)
+    expect(rev!.observations.length).toBe(0)
+    // The critical caveat: FAAC gross allocation is not FG retained revenue.
+    expect(rev!.caveats.join(' ')).toMatch(/retained revenue/i)
+  })
+
   it('GDP demonstrates nominal≠real: nominal falls but real rises 2022→2024', () => {
     const nominal = getDataset('gdp-current-usd-annual')!
     const real = getDataset('gdp-constant-usd-annual')!
