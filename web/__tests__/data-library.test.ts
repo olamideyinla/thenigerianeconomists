@@ -109,6 +109,17 @@ describe('registry loads and validates', () => {
     expect(imp!.relatedDatasetSlugs).toContain('trade-merchandise-exports-usd-annual')
   })
 
+  it('employment (ILO-modelled) marks every value ESTIMATE, not official', () => {
+    const emp = getDataset('unemployment-ilo-modelled-annual')
+    expect(emp).toBeDefined()
+    expect(emp!.downloadable).toBe(true)
+    // Every observation is a model estimate — none presented as official/surveyed.
+    expect(emp!.observations.every((o) => o.status === 'ESTIMATE')).toBe(true)
+    expect(emp!.observations.some((o) => o.status === 'OFFICIAL')).toBe(false)
+    // The 2023 NBS methodology break must be flagged.
+    expect(emp!.caveats.join(' ')).toMatch(/methodology/i)
+  })
+
   it('GDP demonstrates nominal≠real: nominal falls but real rises 2022→2024', () => {
     const nominal = getDataset('gdp-current-usd-annual')!
     const real = getDataset('gdp-constant-usd-annual')!
